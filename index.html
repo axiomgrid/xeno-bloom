@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<!--
+  XENO BLOOM: Deck 04 — A 2-Player Sci-Fi Survival Tabletop Game
+  100% Original IP, Code, Vector Graphics, and Synthesized Audio.
+  License: MIT
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XENO BLOOM: Deck 04 — 2-Player Sci-Fi Board Game</title>
+<style>
+  :root {
+    --bg-space: #060813;
+    --bg-panel: #0d1324;
+    --bg-panel-2: #141c33;
+    --border: #283558;
+    --border-bright: #43578a;
+    --text-main: #edf2ff;
+    --text-muted: #93a3c7;
+    --crew-color: #38bdf8;
+    --crew-bg: #0c2e4a;
+    --xeno-color: #e879f9;
+    --xeno-dark: #a21caf;
+    --xeno-bg: #2e0f38;
+    --tool-color: #fbbf24;
+    --tool-bg: #3b2a08;
+    --danger: #fb7185;
+    --danger-bg: #3f121e;
+    --teal: #2dd4bf;
+    --font-display: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse at 25% 15%, #161433 0%, #070914 60%, #03040a 100%);
+    color: var(--text-main);
+    font-family: var(--font-display);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Deep Nebula Starfield */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 14% 22%, rgba(255,255,255,0.65), transparent),
+      radial-gradient(1.5px 1.5px at 31% 74%, rgba(232,121,249,0.5), transparent),
+      radial-gradient(1px 1px at 49% 21%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(1.5px 1.5px at 76% 18%, rgba(56,189,248,0.5), transparent),
+      radial-gradient(1px 1px at 89% 68%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.2px 1.2px at 62% 84%, rgba(251,191,36,0.45), transparent),
+      radial-gradient(1.2px 1.2px at 8% 86%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 94% 31%, rgba(232,121,249,0.45), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER BAR */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: linear-gradient(180deg, #161b34 0%, #0b0f20 100%);
+    border-bottom: 2px solid var(--border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: radial-gradient(circle at 35% 30%, #f0abfc, #86198f);
+    border: 2px solid #f5d0fe;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 14px rgba(232,121,249,0.48);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+    letter-spacing: 0.9px;
+    color: #f0abfc;
+    text-shadow: 0 0 12px rgba(232,121,249,0.4);
+    line-height: 1.1;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .turn-hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 10px;
+    padding: 5px 14px;
+  }
+
+  .turn-hud.xeno-turn {
+    border-color: var(--xeno-color);
+    box-shadow: 0 0 14px rgba(232, 121, 249, 0.28);
+  }
+
+  .turn-hud.crew-turn {
+    border-color: var(--crew-color);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+  }
+
+  .turn-badge {
+    font-weight: 800;
+    font-size: 13px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .turn-badge.xeno { background: var(--xeno-bg); color: var(--xeno-color); border: 1px solid var(--xeno-color); }
+  .turn-badge.crew { background: var(--crew-bg); color: var(--crew-color); border: 1px solid var(--crew-color); }
+
+  .phase-pills {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .phase-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: #0f152a;
+    color: var(--text-muted);
+    border: 1px solid #263252;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .phase-pill.active {
+    background: #f59e0b;
+    color: #0b111d;
+    border-color: #fde68a;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  }
+
+  .phase-pill.done {
+    color: #2dd4bf;
+    border-color: #115e59;
+    background: #092424;
+  }
+
+  .scuttle-banner {
+    background: linear-gradient(90deg, #881337, #e11d48, #881337);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #fda4af;
+    animation: pulseDanger 1.1s infinite;
+    display: none;
+  }
+
+  .scuttle-banner.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+  @keyframes pulseDanger {
+    0%, 100% { box-shadow: 0 0 4px #f43f5e; opacity: 1; }
+    50% { box-shadow: 0 0 16px #fb7185; opacity: 0.85; }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  button {
+    font-family: var(--font-display);
+    cursor: pointer;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-panel-2);
+    color: var(--text-main);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button:hover:not(:disabled) {
+    background: #202c4d;
+    border-color: #60a5fa;
+    transform: translateY(-1px);
+  }
+
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #0284c7, #0369a1);
+    border-color: #7dd3fc;
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #0ea5e9, #0284c7); }
+
+  .btn-xeno {
+    background: linear-gradient(180deg, #a21caf, #701a75);
+    border-color: #f0abfc;
+    color: #fff;
+  }
+  .btn-xeno:hover:not(:disabled) { background: linear-gradient(180deg, #c026d3, #86198f); }
+
+  .btn-warn {
+    background: linear-gradient(180deg, #d97706, #b45309);
+    border-color: #fcd34d;
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: linear-gradient(180deg, #e11d48, #9f1239);
+    border-color: #fda4af;
+    color: #fff;
+  }
+
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+
+  /* MAIN LAYOUT */
+  main {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 274px 1fr 336px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* LEFT SIDEBAR */
+  .sidebar-left {
+    background: rgba(11, 16, 31, 0.93);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: #090e1c;
+    flex-shrink: 0;
+  }
+
+  .panel-tab {
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 6px;
+    font-size: 11px;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .panel-tab.active {
+    color: var(--text-main);
+    border-bottom-color: var(--tool-color);
+    background: rgba(251, 191, 36, 0.08);
+  }
+
+  .tab-content {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tab-content.active { display: flex; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .stat-card {
+    background: var(--bg-panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+
+  .stat-card .label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .stat-card .val {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    margin-top: 2px;
+  }
+
+  .pool-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    background: #0d1428;
+    border: 1px solid #222e4f;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .pool-bar .pool-count {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--xeno-color);
+  }
+
+  /* Lab Analysis List */
+  .tool-lab-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    background: var(--bg-panel-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    gap: 6px;
+  }
+
+  .tool-lab-item .w-name {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tool-lab-item .w-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .reaction-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .react-unknown { background: #222b42; color: #94a3b8; border: 1px dashed #475569; }
+  .react-kill { background: #134e4a; color: #5eead4; border: 1px solid #2dd4bf; }
+  .react-stun { background: #0c4a6e; color: #7dd3fc; border: 1px solid #38bdf8; }
+  .react-devolve { background: #312e81; color: #c7d2fe; border: 1px solid #818cf8; }
+  .react-none { background: #334155; color: #cbd5e1; border: 1px solid #64748b; }
+  .react-bad { background: #881337; color: #fecdd3; border: 1px solid #fb7185; }
+
+  /* Ship Log */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .log-entry {
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #10172b;
+    border-left: 3px solid #475569;
+  }
+  .log-entry.xeno { border-left-color: var(--xeno-color); background: rgba(192,38,211,0.12); }
+  .log-entry.crew { border-left-color: var(--crew-color); background: rgba(56,189,248,0.1); }
+  .log-entry.tool { border-left-color: var(--tool-color); background: rgba(251,191,36,0.11); }
+  .log-entry.danger { border-left-color: var(--danger); background: rgba(225,29,72,0.16); }
+  .log-entry .log-turn { font-size: 9.5px; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 2px; }
+
+  /* CENTER BOARD AREA */
+  .board-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, rgba(28, 34, 72, 0.45), rgba(6, 8, 18, 0.88));
+  }
+
+  .board-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    background: rgba(10, 14, 28, 0.85);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .instruction-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #fde68a;
+  }
+
+  .board-canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  #shipSvg {
+    width: 100%;
+    height: 100%;
+    max-width: 1120px;
+    max-height: 690px;
+    filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.7));
+  }
+
+  /* SVG Room Styling */
+  .room-group { cursor: pointer; }
+  .room-shape { transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease; }
+  .room-group:hover .room-shape { filter: brightness(1.18); }
+  .room-group.selected .room-shape {
+    stroke: #fbbf24 !important;
+    stroke-width: 3.5 !important;
+    filter: drop-shadow(0 0 8px rgba(251,191,36,0.7));
+  }
+  .room-group.reachable .room-shape {
+    stroke: #38bdf8 !important;
+    stroke-width: 3.2 !important;
+    stroke-dasharray: 6 3;
+    animation: dashMove 0.7s linear infinite;
+  }
+  .room-group.reachable-xeno .room-shape {
+    stroke: #e879f9 !important;
+    stroke-width: 3.2 !important;
+    stroke-dasharray: 6 3;
+    animation: dashMove 0.7s linear infinite;
+  }
+  .room-group.targetable .room-shape {
+    stroke: #fb7185 !important;
+    stroke-width: 3.5 !important;
+    fill-opacity: 0.96;
+    animation: pulseRoom 0.9s ease-in-out infinite;
+  }
+
+  @keyframes dashMove { to { stroke-dashoffset: -18; } }
+  @keyframes pulseRoom {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(251,113,133,0.5)); }
+    50% { filter: drop-shadow(0 0 14px rgba(251,113,133,0.95)); }
+  }
+
+  .room-label {
+    font-family: var(--font-display);
+    font-size: 9.2px;
+    font-weight: 800;
+    fill: rgba(237, 242, 255, 0.9);
+    text-transform: uppercase;
+    letter-spacing: 0.55px;
+    pointer-events: none;
+  }
+
+  .hatch-marker { cursor: pointer; }
+
+  /* DICE TRAY */
+  .dice-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 14px;
+    background: rgba(11, 16, 32, 0.95);
+    border-top: 1px solid var(--border);
+    gap: 12px;
+    flex-shrink: 0;
+    min-height: 48px;
+  }
+
+  .dice-result-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .die-chip {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.4);
+    animation: diePop 0.25s ease-out;
+  }
+  .die-chip.xeno-die { background: linear-gradient(145deg, #f0abfc, #c026d3); color: #2e0635; border: 1px solid #fae8ff; }
+  .die-chip.crew-die { background: linear-gradient(145deg, #f8fafc, #cbd5e1); color: #0f172a; border: 1px solid #fff; }
+  .die-chip.tool-die { background: linear-gradient(145deg, #fde047, #eab308); color: #422006; border: 1px solid #fef08a; }
+
+  @keyframes diePop {
+    0% { transform: scale(0.5) rotate(-25deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .dice-summary { font-size: 12.5px; font-weight: 700; }
+
+  /* RIGHT SIDEBAR */
+  .sidebar-right {
+    background: rgba(11, 16, 31, 0.95);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .room-header {
+    padding: 11px 13px;
+    background: linear-gradient(180deg, #192240, #0f162c);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .room-header h2 {
+    font-size: 15px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .room-header .room-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .inspector-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .section-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .unit-card {
+    background: var(--bg-panel-2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .unit-card.crew-card { border-left: 4px solid var(--crew-color); }
+  .unit-card.xeno-card { border-left: 4px solid var(--xeno-color); }
+  .unit-card.selected {
+    border-color: #fbbf24;
+    background: #1f2a4a;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+  }
+  .unit-card.stunned { opacity: 0.65; border-style: dashed; }
+  .unit-card.clickable { cursor: pointer; }
+  .unit-card.clickable:hover { border-color: #93c5fd; }
+
+  .unit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .unit-name-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .unit-stats {
+    display: flex;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+
+  .stat-pill {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #0b1022;
+    border: 1px solid #283558;
+    font-weight: 700;
+  }
+  .stat-pill.atk { color: #fda4af; }
+  .stat-pill.hp { color: #93c5fd; }
+  .stat-pill.mov { color: #5eead4; }
+
+  .unit-tools { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .tool-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--tool-bg);
+    border: 1px solid #b45309;
+    color: #fde68a;
+  }
+
+  .unit-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+
+  /* Bloom Growth Panel */
+  .bloom-panel {
+    background: linear-gradient(160deg, #2e0f38, #190b24);
+    border: 2px solid var(--xeno-color);
+    border-radius: 10px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 0 18px rgba(232, 121, 249, 0.22);
+  }
+
+  .bloom-panel h3 {
+    color: #f0abfc;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .bloom-btn {
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: #3d124a;
+    border-color: #d946ef;
+    text-align: left;
+  }
+  .bloom-btn:hover:not(:disabled) { background: #581c6b; border-color: #f5d0fe; }
+
+  .special-box {
+    background: linear-gradient(180deg, #271a0c, #181108);
+    border: 1.5px solid #f59e0b;
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .special-box.danger-box {
+    background: linear-gradient(180deg, #360f1d, #1c0910);
+    border-color: #f43f5e;
+  }
+
+  .phase-footer {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: #090e1c;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .phase-footer .big-next {
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 16, 0.82);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: linear-gradient(180deg, #151d38, #0c1224);
+    border: 2px solid var(--border-bright);
+    border-radius: 14px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    animation: modalIn 0.2s ease-out;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.92) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-card h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-card p, .modal-card li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .modal-card ul { padding-left: 18px; margin: 6px 0 12px; }
+
+  .reaction-reveal-box { text-align: center; padding: 16px 10px; }
+
+  .reaction-card-visual {
+    margin: 16px auto;
+    width: 255px;
+    padding: 22px 16px;
+    border-radius: 14px;
+    border: 3px solid #fda4af;
+    background: linear-gradient(145deg, #9f1239, #881337);
+    box-shadow: 0 0 36px rgba(244, 63, 94, 0.55);
+    animation: cardFlip 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .reaction-card-visual.good {
+    border-color: #5eead4;
+    background: linear-gradient(145deg, #115e59, #134e4a);
+    box-shadow: 0 0 36px rgba(45, 212, 191, 0.55);
+  }
+  .reaction-card-visual.stun {
+    border-color: #7dd3fc;
+    background: linear-gradient(145deg, #075985, #0c4a6e);
+    box-shadow: 0 0 36px rgba(56, 189, 248, 0.55);
+  }
+  .reaction-card-visual.neutral {
+    border-color: #94a3b8;
+    background: linear-gradient(145deg, #334155, #1e293b);
+    box-shadow: 0 0 26px rgba(148, 163, 184, 0.35);
+  }
+
+  @keyframes cardFlip {
+    0% { transform: rotateY(90deg) scale(0.7); opacity: 0; }
+    100% { transform: rotateY(0) scale(1); opacity: 1; }
+  }
+
+  .reaction-card-visual .react-title {
+    font-size: 21px;
+    font-weight: 900;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .reaction-card-visual .react-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.88);
+    margin-top: 6px;
+  }
+
+  .turn-toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 80;
+    padding: 10px 24px;
+    border-radius: 99px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+  }
+  .turn-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .turn-toast.xeno { background: #581c6b; color: #fae8ff; border: 2px solid #e879f9; }
+  .turn-toast.crew { background: #0c4a6e; color: #bae6fd; border: 2px solid #38bdf8; }
+  .turn-toast.warn { background: #78350f; color: #fef3c7; border: 2px solid #fbbf24; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #090e1c; }
+  ::-webkit-scrollbar-thumb { background: #283558; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #43578a; }
+
+  .attacker-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: #0d1428;
+    border: 1px solid #283558;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .attacker-check.checked { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+  .attacker-check input { accent-color: #fbbf24; }
+
+  @media (max-width: 1120px) {
+    main { grid-template-columns: 230px 1fr 295px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo" title="XENO BLOOM: Deck 04">
+      <svg width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.5" fill="#3b0764"/>
+        <circle cx="12" cy="12" r="4.2" fill="#f0abfc"/>
+        <circle cx="12" cy="12" r="1.8" fill="#2dd4bf"/>
+        <path d="M12 2 L12 5 M12 19 L12 22 M2 12 L5 12 M19 12 L22 12 M5 5 L7.2 7.2 M16.8 16.8 L19 19 M19 5 L16.8 7.2 M7.2 16.8 L5 19" stroke="#fae8ff" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>XENO BLOOM: DECK 04</h1>
+      <small>Aboard the R.V. Hyperion • 2-Player Tactical Hotseat</small>
+    </div>
+  </div>
+
+  <div id="turnHud" class="turn-hud xeno-turn">
+    <span id="turnNumber" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);font-weight:700;">TURN 1</span>
+    <span id="turnBadge" class="turn-badge xeno">XENO BLOOM</span>
+    <div id="phasePills" class="phase-pills"></div>
+    <span id="scuttleBanner" class="scuttle-banner">☢ CORE SCUTTLE: <span id="sdCount">3</span></span>
+  </div>
+
+  <div class="header-actions">
+    <button id="btnUndo" title="Undo last step" disabled>↩ Undo</button>
+    <button id="btnSound" title="Toggle sound effects">🔊 SFX</button>
+    <button id="btnRules">📖 Field Manual</button>
+    <button id="btnNewGame" class="btn-warn">🔄 New Match</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar-left">
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="tab-lab">🧪 Bio-Lab</button>
+      <button class="panel-tab" data-tab="tab-status">📊 Telemetry</button>
+      <button class="panel-tab" data-tab="tab-log">📜 Ship Log</button>
+    </div>
+
+    <!-- BIO-LAB TAB -->
+    <div id="tab-lab" class="tab-content active">
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.35;">
+        Every shipboard tool's bio-reaction is <strong style="color:#fde68a">unknown</strong> until field-tested once, revealing 1 of 15 randomized Lab Reaction Cards permanently for this match!
+      </div>
+      <div id="toolLabList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
+    <!-- TELEMETRY TAB -->
+    <div id="tab-status" class="tab-content">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">Crew Active</div>
+          <div id="statCrewAlive" class="val" style="color:var(--crew-color)">22</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Organisms</div>
+          <div id="statXenosAlive" class="val" style="color:var(--xeno-color)">7</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Evacuated</div>
+          <div id="statCrewEscaped" class="val" style="color:#fde047">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Cards Left</div>
+          <div id="statCardsLeft" class="val" style="color:#fb7185">15</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:6px;">Biomass Supply Pools</div>
+      <div id="poolBars" style="display:flex;flex-direction:column;gap:5px;"></div>
+
+      <div class="section-title" style="margin-top:6px;">Xeno Bloom Stage Reference</div>
+      <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;background:#0d1428;padding:8px;border-radius:7px;border:1px solid var(--border);">
+        <div><strong style="color:#e879f9">Apex:</strong> 3 ATK / 16 HP / 2 MOV • Spawns Pod</div>
+        <div><strong style="color:#f0abfc">Crawler:</strong> 2 ATK / 10 HP / 1 MOV • Matures to Apex</div>
+        <div><strong style="color:#c084fc">Sporeling:</strong> 1 ATK / 6 HP / 0 MOV • Grows to Crawler</div>
+        <div><strong style="color:#a78bfa">Pod:</strong> 0 ATK / 4 HP / 0 MOV • Hatches to Crawler</div>
+      </div>
+    </div>
+
+    <!-- SHIP LOG TAB -->
+    <div id="tab-log" class="tab-content">
+      <div id="battleLog" class="log-list"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: R.V. HYPERION SHIP BOARD -->
+  <section class="board-stage">
+    <div class="board-toolbar">
+      <div id="instructionBanner" class="instruction-banner">
+        <span>🧬</span>
+        <span id="instructionText">Xeno Bloom Turn — Choose a lifecycle stage to BLOOM!</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text-muted);">
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#38bdf8;margin-right:3px;"></span>Crew</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e879f9;margin-right:3px;"></span>Xeno</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#fbbf24;margin-right:3px;"></span>Gear</span>
+        <span><span style="display:inline-block;width:11px;height:4px;background:#f43f5e;margin-right:3px;vertical-align:middle;"></span>Sealed Bulkhead</span>
+      </div>
+    </div>
+
+    <div class="board-canvas-wrap">
+      <svg id="shipSvg" viewBox="0 0 1100 660" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hullGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1e2242"/>
+            <stop offset="50%" stop-color="#141830"/>
+            <stop offset="100%" stop-color="#1d2240"/>
+          </linearGradient>
+          <linearGradient id="driveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.78"/>
+            <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+          </linearGradient>
+          <pattern id="gridPat" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(130,150,220,0.07)" stroke-width="1"/>
+          </pattern>
+        </defs>
+
+        <!-- Outer Starship Silhouette (R.V. Hyperion) -->
+        <g id="hullLayer">
+          <!-- Ion Drive Plumes -->
+          <polygon points="1038,242 1095,212 1095,292 1038,272" fill="url(#driveGlow)"/>
+          <polygon points="1038,388 1095,368 1095,448 1038,418" fill="url(#driveGlow)"/>
+          <!-- Main Hull -->
+          <path d="M 42,330
+                   L 104,218 L 214,150
+                   L 304,70 L 668,70 L 776,134
+                   L 996,134 L 1042,200 L 1042,460
+                   L 996,526 L 776,526 L 668,590
+                   L 304,590 L 214,510 L 104,442 Z"
+                fill="url(#hullGrad)" stroke="#52659c" stroke-width="4"/>
+          <path d="M 52,330
+                   L 111,224 L 218,158
+                   L 308,78 L 664,78 L 772,142
+                   L 990,142 L 1034,204 L 1034,456
+                   L 990,518 L 772,518 L 664,582
+                   L 308,582 L 218,502 L 111,436 Z"
+                fill="url(#gridPat)" stroke="#29345c" stroke-width="1.5"/>
+          <!-- Hull Markings -->
+          <text x="80" y="138" fill="#6479b5" font-size="13" font-weight="800" letter-spacing="3">R.V. HYPERION</text>
+          <text x="80" y="153" fill="#415180" font-size="9" font-weight="700" letter-spacing="2">DECK 04 • DEEP SURVEY VESSEL</text>
+          <text x="890" y="122" fill="#415180" font-size="9" font-weight="700" letter-spacing="2">ION THRUSTERS ►</text>
+        </g>
+
+        <g id="linksLayer"></g>
+        <g id="roomsLayer"></g>
+        <g id="hatchesLayer"></g>
+        <g id="tokensLayer"></g>
+      </svg>
+    </div>
+
+    <div class="dice-bar">
+      <div id="diceResultWrap" class="dice-result-wrap">
+        <span style="font-size:12px;color:var(--text-muted);">🎲 Dice Tray — Combat &amp; bio-reaction rolls appear here.</span>
+      </div>
+      <div id="quickCancelWrap"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR: SECTOR INSPECTOR -->
+  <aside class="sidebar-right">
+    <div class="room-header">
+      <h2>
+        <span id="inspRoomName">Containment Lab</span>
+        <span id="inspRoomTag" style="font-size:10px;padding:2px 7px;border-radius:99px;background:#1e293b;color:#94a3b8;font-weight:700;">SECTOR</span>
+      </h2>
+      <div id="inspRoomDesc" class="room-desc">Select any compartment on the R.V. Hyperion to inspect units and issue orders.</div>
+    </div>
+
+    <div id="inspectorBody" class="inspector-body"></div>
+
+    <div class="phase-footer">
+      <div id="phaseHint" style="font-size:11px;color:var(--text-muted);text-align:center;"></div>
+      <button id="btnNextPhase" class="big-next btn-xeno">Advance Phase ➔</button>
+    </div>
+  </aside>
+</main>
+
+<!-- TURN TOAST -->
+<div id="turnToast" class="turn-toast xeno">XENO BLOOM TURN</div>
+
+<!-- LAB REACTION REVEAL MODAL -->
+<div id="reactionModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="reaction-reveal-box">
+      <div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#fde68a;font-weight:800;">First Field Test Recorded!</div>
+      <h2 id="reactToolTitle" style="justify-content:center;margin-top:4px;">Grav-Bat</h2>
+      <p style="font-size:12px;color:var(--text-muted);">Analyzing organism bio-response...</p>
+      <div id="reactVisualCard" class="reaction-card-visual">
+        <div id="reactEffectName" class="react-title">HIGH TOXICITY (4D6)</div>
+        <div id="reactEffectDesc" class="react-sub">Roll 4d6 vs target HP — equals or exceeds terminates it!</div>
+      </div>
+      <p style="font-size:11.5px;color:#94a3b8;margin-bottom:14px;">This bio-reaction is now <strong style="color:#fff">permanently logged</strong> for all <span id="reactToolRepeat">Grav-Bats</span> in this match.</p>
+      <button id="btnCloseReaction" class="btn-primary" style="padding:9px 22px;font-size:13px;">Resolve Strike ➔</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIELD MANUAL MODAL -->
+<div id="rulesModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2>📖 Field Manual: XENO BLOOM (Deck 04)</h2>
+    <p>Two players battle for survival aboard the deep-space survey vessel <strong>R.V. Hyperion</strong>. One player controls the mutating <strong>Xeno Bloom</strong>, while the other commands the <strong>22-member Survey Crew</strong>.</p>
+
+    <h3 style="color:#e879f9;font-size:14px;margin:12px 0 4px;">🧬 Xeno Bloom Turn (Acts First)</h3>
+    <ul>
+      <li><strong>1. BLOOM:</strong> Choose ONE evolutionary stage to advance across the entire vessel: <em>Apexes spawn Pods</em>, <em>Pods hatch into Crawlers</em>, <em>Crawlers mature into Apexes</em>, or <em>Sporelings grow into Crawlers</em> (capped by biomass pools).</li>
+      <li><strong>2. MOVE:</strong> Apexes move up to <strong>2 sectors</strong>; Crawlers move <strong>1 sector</strong>; Pods &amp; Sporelings cannot move. Entering a sector with Crew or an Arc Barrier stops movement immediately. Sealed bulkheads cost +1 move (only Apexes can breach them!).</li>
+      <li><strong>3. ASSAULT:</strong> In any sector with Crew, combine organisms (Apex=3d6, Crawler=2d6, Sporeling=1d6) to roll against a Crew member's <strong>HP</strong>. Rolling equal or higher <strong>consumes</strong> them and triggers a <strong>free Bloom</strong> for one attacker!</li>
+    </ul>
+
+    <h3 style="color:#38bdf8;font-size:14px;margin:12px 0 4px;">🧑‍🚀 Survey Crew Turn</h3>
+    <ul>
+      <li><strong>1. MOVE &amp; GEAR:</strong> Move Crew up to their <strong>MOV</strong> allowance (stopping upon entering a sector with Xenos). Grabbing, dropping, or erecting Arc Barriers is free. Crew can also <strong>Seal/Unseal Bulkheads</strong> bordering their sector.</li>
+      <li><strong>2. STRIKE:</strong> Each Crew member may strike once using a carried <strong>Tool</strong> or <strong>Close-Quarters Brawl</strong> (multiple Crew in the same sector can pool their Brawl Attack Dice!).</li>
+      <li><strong>🧪 Unknown Bio-Reactions:</strong> Nobody knows how the Xeno Bloom reacts to each of the 12 shipboard tools until first used! A random Reaction Card is drawn from 15 possibilities: <em>Lethal/Toxic (3d/4d/5d)</em>, <em>Neuro-Stasis (5d Stun)</em>, <em>Cellular Decay (Devolve)</em>, <em>Inert</em>, <em>Mitosis Split</em> (splits target into 1–6 Sporelings!), or <em>Hyper-Bloom</em> (mutates &amp; grows!).</li>
+      <li><strong>🚀 Core Scuttle &amp; Escape Pods:</strong> An Officer on the <strong>Command Deck</strong> can arm the 3-turn <strong>Core Scuttle</strong>. Crew in a Pod Bay (Dart, Skiff, Shuttle) with no Xenos present can launch to safety!</li>
+    </ul>
+
+    <h3 style="color:#fde047;font-size:14px;margin:12px 0 4px;">🏆 Victory Conditions</h3>
+    <ul>
+      <li><strong>Crew Wins:</strong> Purge every organism aboard the Hyperion — OR scuttle the vessel after evacuating at least 1 Crew member.</li>
+      <li><strong>Xeno Bloom Wins:</strong> Consume every Crew member remaining aboard the Hyperion!</li>
+    </ul>
+
+    <div style="text-align:right;margin-top:14px;">
+      <button id="btnCloseRules" class="btn-primary">Close Manual</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW MATCH MODAL -->
+<div id="newGameModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:460px;">
+    <h2>🔄 Start a New Match</h2>
+    <p style="margin-bottom:14px;">Choose a mission profile. All 15 Bio-Reaction Cards are freshly shuffled every match!</p>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button id="btnStartClassic" class="btn-xeno" style="padding:12px;justify-content:space-between;">
+        <span><strong>Full Deck 04 Outbreak</strong><br><small style="font-weight:400;opacity:0.9;">Full 22 Crew • 29 Tools • 1 Apex + 6 Pods in Containment Lab</small></span>
+        <span>▶</span>
+      </button>
+      <button id="btnStartSkirmish" class="btn-primary" style="padding:12px;justify-content:space-between;">
+        <span><strong>Rapid Containment Skirmish</strong><br><small style="font-weight:400;opacity:0.9;">12 Key Crew • 18 Tools • 1 Apex + 4 Pods (Faster 15-min match)</small></span>
+        <span>▶</span>
+      </button>
+      <button id="btnCancelNewGame" style="justify-content:center;margin-top:4px;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY MODAL -->
+<div id="victoryModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:480px;text-align:center;">
+    <div id="victoryIcon" style="font-size:52px;margin-bottom:6px;">🏆</div>
+    <h2 id="victoryTitle" style="justify-content:center;font-size:24px;">CREW VICTORY!</h2>
+    <p id="victoryDesc" style="margin:8px 0 16px;font-size:14px;"></p>
+    <div id="victoryStats" class="stat-grid" style="margin-bottom:18px;text-align:left;"></div>
+    <button id="btnPlayAgain" class="btn-xeno" style="padding:10px 24px;font-size:14px;">🔄 Play Again</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     SYNTHESIZED WEB AUDIO ENGINE (Zero External Dependencies)
+  ========================================================================= */
+  const SFX = {
+    enabled: true,
+    ctx: null,
+    init() {
+      if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (!this.enabled) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + dur);
+      } catch (e) {}
+    },
+    click() { this.tone(540, 0.05, 'triangle', 0.06); },
+    move() { this.tone(310, 0.06, 'sine', 0.06); this.tone(460, 0.07, 'sine', 0.05, 0.04); },
+    bloom() { this.tone(180, 0.14, 'sawtooth', 0.07); this.tone(260, 0.16, 'sawtooth', 0.07, 0.08); this.tone(360, 0.18, 'triangle', 0.07, 0.16); },
+    dice() { for (let i = 0; i < 4; i++) this.tone(240 + Math.random()*300, 0.04, 'square', 0.04, i * 0.045); },
+    kill() { this.tone(520, 0.08, 'square', 0.07); this.tone(760, 0.14, 'triangle', 0.09, 0.07); },
+    consume() { this.tone(175, 0.12, 'sawtooth', 0.09); this.tone(105, 0.25, 'sawtooth', 0.09, 0.1); },
+    badCard() { this.tone(280, 0.15, 'sawtooth', 0.08); this.tone(210, 0.18, 'sawtooth', 0.08, 0.14); this.tone(145, 0.3, 'sawtooth', 0.08, 0.28); },
+    goodCard() { this.tone(440, 0.1, 'triangle', 0.08); this.tone(554, 0.1, 'triangle', 0.08, 0.09); this.tone(659, 0.22, 'triangle', 0.09, 0.18); },
+    alarm() { this.tone(680, 0.18, 'sawtooth', 0.08); this.tone(460, 0.2, 'sawtooth', 0.08, 0.2); },
+    hatch() { this.tone(145, 0.08, 'square', 0.06); this.tone(95, 0.1, 'triangle', 0.07, 0.05); }
+  };
+
+  /* =========================================================================
+     ORIGINAL WORLD DATA: R.V. HYPERION, XENO BLOOM, CREW, TOOLS, REACTIONS
+  ========================================================================= */
+
+  const SECTORS = [
+    // Bow / Forward
+    { id: 'helm', name: 'Command Deck', type: 'sector', x: 75, y: 268, w: 122, h: 124, fill: '#1e335c', stroke: '#60a5fa',
+      desc: 'Primary helm of the R.V. Hyperion. An Officer here can initiate Core Scuttle!' },
+    { id: 'telemetry', name: 'Telemetry Array', type: 'sector', x: 215, y: 170, w: 112, h: 88, fill: '#1b2d52', stroke: '#38bdf8',
+      desc: 'Deep-space antenna control room housing Subspace Emitters.' },
+    { id: 'tactical', name: 'Tactical Ops', type: 'sector', x: 215, y: 402, w: 112, h: 88, fill: '#1b2d52', stroke: '#38bdf8',
+      desc: 'Security monitoring station and weapons locker.' },
+    { id: 'bow_passage', name: 'Bow Spine', type: 'corridor', x: 222, y: 282, w: 120, h: 96, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Reinforced forward transit spine connecting the Command Deck to midships.' },
+
+    // North Ring
+    { id: 'medbay', name: 'Bio-Med Bay', type: 'sector', x: 348, y: 96, w: 112, h: 84, fill: '#113b4d', stroke: '#22d3ee',
+      desc: 'Clinical bay equipped with high-pressure Bio-Injectors.' },
+    { id: 'rec_deck', name: 'Zero-G Lounge', type: 'sector', x: 476, y: 96, w: 124, h: 84, fill: '#133d33', stroke: '#2dd4bf',
+      desc: 'Off-duty rec deck where crew play grav-ball with weighted Grav-Bats.' },
+    { id: 'pod_alpha', name: 'Pod: Dart', type: 'pod', capacity: 6, x: 616, y: 96, w: 110, h: 84, fill: '#471828', stroke: '#fb7185',
+      desc: 'Escape Pod (Cap: 6). Launch to evacuate Crew when clear of organisms!' },
+    { id: 'north_ring_1', name: 'North Ring Fwd', type: 'corridor', x: 360, y: 198, w: 150, h: 66, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Portside transit corridor passing Bio-Med and the Zero-G Lounge.' },
+    { id: 'berths', name: 'Crew Berths', type: 'sector', x: 526, y: 196, w: 118, h: 74, fill: '#282652', stroke: '#818cf8',
+      desc: 'Modular sleeping pods and personal gear lockers.' },
+    { id: 'north_ring_2', name: 'North Ring Aft', type: 'corridor', x: 660, y: 198, w: 132, h: 66, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Aft portway linking the Crew Berths, Fusion Core, and Dart Pod Bay.' },
+
+    // Central Spine
+    { id: 'core_junction', name: 'Atrium Hub', type: 'corridor', x: 374, y: 288, w: 140, h: 84, fill: '#1b2645', stroke: '#64748b',
+      desc: 'Central four-way junction of Deck 04.' },
+    { id: 'canteen', name: 'Canteen', type: 'sector', x: 530, y: 286, w: 112, h: 88, fill: '#3f2c17', stroke: '#f59e0b',
+      desc: 'Survey dining commons stocked with pressurized Cryo-Ration Canisters.' },
+    { id: 'hydro_kitchen', name: 'Nutri-Kitchen', type: 'sector', x: 658, y: 286, w: 118, h: 88, fill: '#472a14', stroke: '#fb923c',
+      desc: 'Hydroponic prep kitchen with Utility Cleavers and a Halon Foam Sprayer.' },
+
+    // South Ring
+    { id: 'south_ring_1', name: 'South Ring Fwd', type: 'corridor', x: 360, y: 396, w: 150, h: 66, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Starboard corridor running alongside the Containment Lab.' },
+    { id: 'freight', name: 'Freight Bay', type: 'sector', x: 526, y: 390, w: 118, h: 76, fill: '#352b1a', stroke: '#eab308',
+      desc: 'Industrial cargo bay housing Arc Barriers, Aerosol Foggers, and Loader Bot MK-4.' },
+    { id: 'south_ring_2', name: 'South Ring Aft', type: 'corridor', x: 660, y: 396, w: 132, h: 66, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Aft starboard passage connecting Freight, Fabrication, and Skiff Bay.' },
+    { id: 'xenolab', name: 'Containment Lab', type: 'sector', x: 348, y: 480, w: 126, h: 84, fill: '#331442', stroke: '#e879f9',
+      desc: 'Outbreak zero! The deep-core xenobiological sample breached containment here.' },
+    { id: 'fab_bay', name: 'Fabrication Bay', type: 'sector', x: 490, y: 480, w: 114, h: 84, fill: '#3d241c', stroke: '#fb923c',
+      desc: 'Machine workshop stocked with Plasma Cutters and a Halon Foam Sprayer.' },
+    { id: 'pod_beta', name: 'Pod: Skiff', type: 'pod', capacity: 5, x: 620, y: 480, w: 110, h: 84, fill: '#471828', stroke: '#fb7185',
+      desc: 'Escape Pod (Cap: 5). Launch to evacuate Crew when clear of organisms!' },
+
+    // Aft / Propulsion
+    { id: 'stern_spine', name: 'Stern Spine', type: 'corridor', x: 794, y: 282, w: 94, h: 96, fill: '#151d36', stroke: '#4c5e85',
+      desc: 'Aft engineering access junction.' },
+    { id: 'reactor', name: 'Fusion Core', type: 'sector', x: 816, y: 158, w: 136, h: 102, fill: '#3d1f1a', stroke: '#f97316',
+      desc: 'Primary plasma fusion drive chamber.' },
+    { id: 'propellant', name: 'Propellant Vault', type: 'sector', x: 816, y: 400, w: 136, h: 102, fill: '#3d1828', stroke: '#fb7185',
+      desc: 'Pressurized Hydrazine Drum storage and external EVA airlock.' },
+    { id: 'pod_gamma', name: 'Pod: Shuttle', type: 'pod', capacity: 6, x: 906, y: 280, w: 112, h: 100, fill: '#471828', stroke: '#fb7185',
+      desc: 'Escape Pod (Cap: 6). Stern emergency survey shuttle!' }
+  ];
+
+  const LINKS = [
+    ['helm', 'telemetry'], ['helm', 'bow_passage'], ['helm', 'tactical'],
+    ['telemetry', 'bow_passage'], ['tactical', 'bow_passage'],
+    ['bow_passage', 'north_ring_1'], ['bow_passage', 'core_junction'], ['bow_passage', 'south_ring_1'],
+    ['medbay', 'north_ring_1'], ['rec_deck', 'north_ring_1'], ['rec_deck', 'berths'],
+    ['pod_alpha', 'north_ring_1'], ['pod_alpha', 'north_ring_2'],
+    ['north_ring_1', 'berths'], ['north_ring_1', 'core_junction'],
+    ['berths', 'north_ring_2'], ['berths', 'canteen'],
+    ['north_ring_2', 'hydro_kitchen'], ['north_ring_2', 'reactor'], ['north_ring_2', 'stern_spine'],
+    ['core_junction', 'canteen'], ['core_junction', 'south_ring_1'], ['core_junction', 'freight'],
+    ['canteen', 'hydro_kitchen'], ['canteen', 'freight'],
+    ['hydro_kitchen', 'stern_spine'],
+    ['south_ring_1', 'xenolab'], ['south_ring_1', 'freight'],
+    ['xenolab', 'freight'], ['xenolab', 'fab_bay'],
+    ['freight', 'south_ring_2'], ['freight', 'fab_bay'],
+    ['fab_bay', 'south_ring_2'],
+    ['pod_beta', 'south_ring_2'], ['pod_beta', 'fab_bay'],
+    ['south_ring_2', 'stern_spine'], ['south_ring_2', 'propellant'],
+    ['stern_spine', 'reactor'], ['stern_spine', 'propellant'], ['stern_spine', 'pod_gamma'],
+    ['reactor', 'pod_gamma'], ['propellant', 'pod_gamma']
+  ];
+
+  const XENO_STAGES = {
+    apex:      { name: 'Apex',      atk: 3, hp: 16, mov: 2, poolMax: 12, color: '#e879f9', icon: '🐙' },
+    crawler:   { name: 'Crawler',   atk: 2, hp: 10, mov: 1, poolMax: 18, color: '#f0abfc', icon: '🦂' },
+    sporeling: { name: 'Sporeling', atk: 1, hp: 6,  mov: 0, poolMax: 22, color: '#c084fc', icon: '🫧' },
+    pod:       { name: 'Pod',       atk: 0, hp: 4,  mov: 0, poolMax: 19, color: '#a78bfa', icon: '🟣' }
+  };
+
+  // 22 Original Survey Crew Members (Attack / HP / Movement)
+  const CREW_ROSTER = [
+    { id: 'c_vance',  name: 'Cmdr. Vance',       short: 'Vance', atk: 3, hp: 26, mov: 3, sector: 'helm',         officer: true,  pilot: true,  skirmish: true,  icon: '👩‍✈️' },
+    { id: 'c_sato',   name: 'Lt. Cmdr. Sato',    short: 'Sato',  atk: 2, hp: 20, mov: 3, sector: 'helm',         officer: true,  pilot: true,  skirmish: true,  icon: '🫡' },
+    { id: 'c_kai',    name: 'Helmsman Kai',      short: 'Kai',   atk: 1, hp: 14, mov: 3, sector: 'helm',         officer: false, pilot: true,  skirmish: false, icon: '🧑‍🚀' },
+    { id: 'c_rina',   name: 'Navigator Rina',    short: 'Rina',  atk: 1, hp: 13, mov: 3, sector: 'helm',         officer: false, pilot: true,  skirmish: false, icon: '🧑‍🚀' },
+    { id: 'c_milo',   name: 'Archivist Milo',    short: 'Milo',  atk: 1, hp: 14, mov: 3, sector: 'helm',         officer: false, pilot: false, skirmish: false, icon: '📋' },
+    { id: 'c_ora',    name: 'Signal Chief Ora',  short: 'Ora',   atk: 1, hp: 12, mov: 4, sector: 'telemetry',    officer: true,  pilot: false, skirmish: true,  icon: '📡' },
+    { id: 'c_dex',    name: 'Relay Tech Dex',    short: 'Dex',   atk: 1, hp: 15, mov: 3, sector: 'telemetry',    officer: false, pilot: false, skirmish: false, icon: '⚡' },
+    { id: 'c_thorne', name: 'Tactical Thorne',   short: 'Thorn', atk: 2, hp: 14, mov: 3, sector: 'tactical',     officer: true,  pilot: false, skirmish: false, icon: '🧭' },
+    { id: 'c_lin',    name: 'Dr. Lin',           short: 'DrLin', atk: 1, hp: 12, mov: 4, sector: 'medbay',       officer: true,  pilot: false, skirmish: true,  icon: '🩺' },
+    { id: 'c_priya',  name: 'Nurse Priya',       short: 'Priya', atk: 1, hp: 11, mov: 4, sector: 'medbay',       officer: false, pilot: false, skirmish: false, icon: '🩹' },
+    { id: 'c_kowal',  name: 'Sgt. Kowalski',     short: 'Kowal', atk: 3, hp: 22, mov: 3, sector: 'rec_deck',     officer: false, pilot: false, skirmish: true,  icon: '🪖' },
+    { id: 'c_vega',   name: 'Trooper Vega',      short: 'Vega',  atk: 2, hp: 18, mov: 3, sector: 'rec_deck',     officer: false, pilot: false, skirmish: true,  icon: '🎖️' },
+    { id: 'c_mochi',  name: 'Mochi (Ship Hound)',short: 'Mochi', atk: 1, hp: 9,  mov: 4, sector: 'rec_deck',     officer: false, pilot: false, skirmish: true,  noTools: true, icon: '🐕' },
+    { id: 'c_okafor', name: 'Trooper Okafor',    short: 'Okafr', atk: 2, hp: 17, mov: 3, sector: 'berths',       officer: false, pilot: false, skirmish: false, icon: '🎖️' },
+    { id: 'c_sol',    name: 'Quartermaster Sol', short: 'Sol',   atk: 1, hp: 12, mov: 2, sector: 'canteen',      officer: true,  pilot: false, skirmish: false, icon: '📦' },
+    { id: 'c_mateo',  name: 'Chef Mateo',        short: 'Mateo', atk: 1, hp: 20, mov: 3, sector: 'hydro_kitchen',officer: false, pilot: false, skirmish: true,  icon: '👨‍🍳' },
+    { id: 'c_bot',    name: 'Loader Bot MK-4',   short: 'MK-4',  atk: 4, hp: 42, mov: 1, sector: 'freight',      officer: false, pilot: false, skirmish: true,  maxCarry: 3, icon: '🤖' },
+    { id: 'c_jinx',   name: 'Deckhand Jinx',     short: 'Jinx',  atk: 1, hp: 12, mov: 4, sector: 'freight',      officer: false, pilot: false, skirmish: true,  icon: '🔧' },
+    { id: 'c_bryn',   name: 'Fabricator Bryn',   short: 'Bryn',  atk: 2, hp: 15, mov: 2, sector: 'fab_bay',      officer: false, pilot: false, skirmish: false, icon: '⚙️' },
+    { id: 'c_novak',  name: 'Chief Eng. Novak',  short: 'Novak', atk: 1, hp: 13, mov: 2, sector: 'reactor',      officer: true,  pilot: false, skirmish: true,  icon: '🛠️' },
+    { id: 'c_tariq',  name: 'Drive Tech Tariq',  short: 'Tariq', atk: 2, hp: 14, mov: 2, sector: 'reactor',      officer: false, pilot: false, skirmish: false, icon: '🔩' },
+    { id: 'c_mara',   name: 'Airlock Chief Mara',short: 'Mara',  atk: 2, hp: 17, mov: 3, sector: 'propellant',   officer: false, pilot: true,  skirmish: true,  icon: '⚓' }
+  ];
+
+  // 12 Original Shipboard Tools (29 Total Items)
+  const TOOL_TYPES = {
+    solvent:    { name: 'Corrosive Solvent',    short: 'Solvent', icon: '🧪', range: 1, area: false, singleUse: true,  barrier: false, spawns: ['xenolab', 'xenolab', 'freight'] },
+    ration_can: { name: 'Cryo-Ration Canister', short: 'CryoCan', icon: '🥫', range: 1, area: true,  singleUse: true,  barrier: false, spawns: ['canteen', 'canteen', 'hydro_kitchen'] },
+    emitter:    { name: 'Subspace Emitter',     short: 'Emitter', icon: '📡', range: 2, area: false, singleUse: false, barrier: false, spawns: ['telemetry', 'telemetry'] },
+    barrier:    { name: 'Arc Barrier',          short: 'ArcBar',  icon: '⚡', range: 0, area: true,  singleUse: false, barrier: true,  spawns: ['freight', 'freight'] },
+    halon:      { name: 'Halon Foam Sprayer',   short: 'Halon',   icon: '🧯', range: 1, area: true,  singleUse: false, barrier: false, spawns: ['hydro_kitchen', 'fab_bay'] },
+    fogger:     { name: 'Aerosol Fogger',       short: 'Fogger',  icon: '💣', range: 1, area: true,  singleUse: true,  barrier: false, spawns: ['freight', 'freight', 'reactor'] },
+    injector:   { name: 'Bio-Injector',         short: 'Inject',  icon: '💉', range: 0, area: false, singleUse: false, barrier: false, spawns: ['medbay', 'medbay'] },
+    cleaver:    { name: 'Utility Cleaver',      short: 'Cleaver', icon: '🔪', range: 0, area: false, singleUse: false, barrier: false, spawns: ['hydro_kitchen', 'hydro_kitchen', 'berths'] },
+    grav_bat:   { name: 'Grav-Bat',             short: 'GravBat', icon: '🏏', range: 0, area: false, singleUse: false, barrier: false, spawns: ['rec_deck', 'rec_deck'] },
+    hydrazine:  { name: 'Hydrazine Drum',       short: 'Hydraz',  icon: '🛢️', range: 1, area: true,  singleUse: true,  barrier: false, spawns: ['propellant', 'propellant', 'propellant'] },
+    sidearm:    { name: 'Pulse Sidearm',        short: 'Sidearm', icon: '🔫', range: 2, area: false, singleUse: false, barrier: false, spawns: ['helm', 'tactical'] },
+    cutter:     { name: 'Plasma Cutter',        short: 'Cutter',  icon: '🔥', range: 0, area: false, singleUse: false, barrier: false, spawns: ['fab_bay', 'fab_bay'] }
+  };
+
+  // 15 Original Bio-Reaction Cards
+  const REACTION_DECK_TEMPLATE = [
+    { kind: 'kill',    dice: 5, label: 'Lethal Surge (5d6)',  css: 'react-kill',    modalClass: 'good',    desc: 'Roll 5d6 vs target HP — equals or exceeds terminates it!' },
+    { kind: 'kill',    dice: 4, label: 'High Toxicity (4d6)', css: 'react-kill',    modalClass: 'good',    desc: 'Roll 4d6 vs target HP — equals or exceeds terminates it!' },
+    { kind: 'kill',    dice: 4, label: 'High Toxicity (4d6)', css: 'react-kill',    modalClass: 'good',    desc: 'Roll 4d6 vs target HP — equals or exceeds terminates it!' },
+    { kind: 'kill',    dice: 3, label: 'Mild Toxicity (3d6)', css: 'react-kill',    modalClass: 'good',    desc: 'Roll 3d6 vs target HP — equals or exceeds terminates it!' },
+    { kind: 'kill',    dice: 3, label: 'Mild Toxicity (3d6)', css: 'react-kill',    modalClass: 'good',    desc: 'Roll 3d6 vs target HP — equals or exceeds terminates it!' },
+    { kind: 'stun',    dice: 5, label: 'Neuro-Stasis (5d6)',  css: 'react-stun',    modalClass: 'stun',    desc: 'Roll 5d6 vs target HP — paralyzes it for its next turn!' },
+    { kind: 'stun',    dice: 5, label: 'Neuro-Stasis (5d6)',  css: 'react-stun',    modalClass: 'stun',    desc: 'Roll 5d6 vs target HP — paralyzes it for its next turn!' },
+    { kind: 'devolve', dice: 0, label: 'Cellular Decay',      css: 'react-devolve', modalClass: 'stun',    desc: 'Apex devolves into a Crawler! Smaller stages dissolve completely!' },
+    { kind: 'none',    dice: 0, label: 'Inert (No Effect)',   css: 'react-none',    modalClass: 'neutral', desc: 'Zero bio-response! The Xeno Bloom shrugs it off.' },
+    { kind: 'none',    dice: 0, label: 'Inert (No Effect)',   css: 'react-none',    modalClass: 'neutral', desc: 'Zero bio-response! The Xeno Bloom shrugs it off.' },
+    { kind: 'split',   dice: 1, label: 'Mitosis Split (1d6)', css: 'react-bad',     modalClass: 'bad',     desc: 'Ruptures the organism into 1d6 live Sporelings!' },
+    { kind: 'split',   dice: 1, label: 'Mitosis Split (1d6)', css: 'react-bad',     modalClass: 'bad',     desc: 'Ruptures the organism into 1d6 live Sporelings!' },
+    { kind: 'split',   dice: 1, label: 'Mitosis Split (1d6)', css: 'react-bad',     modalClass: 'bad',     desc: 'Ruptures the organism into 1d6 live Sporelings!' },
+    { kind: 'split',   dice: 1, label: 'Mitosis Split (1d6)', css: 'react-bad',     modalClass: 'bad',     desc: 'Ruptures the organism into 1d6 live Sporelings!' },
+    { kind: 'bloom',   dice: 0, label: 'Hyper-Bloom!',        css: 'react-bad',     modalClass: 'bad',     desc: 'CATALYST! The organism immediately mutates & advances a stage!' }
+  ];
+
+  // Adjacency lookup
+  const ADJ = {};
+  const SECTOR_MAP = {};
+  SECTORS.forEach(s => { SECTOR_MAP[s.id] = s; ADJ[s.id] = []; });
+  LINKS.forEach(([a, b]) => { ADJ[a].push(b); ADJ[b].push(a); });
+
+  function edgeKey(a, b) { return a < b ? `${a}|${b}` : `${b}|${a}`; }
+
+  /* =========================================================================
+     GAME STATE
+  ========================================================================= */
+  let state = null;
+  let undoStack = [];
+  let pendingCardResolve = null;
+
+  let ui = {
+    selectedSector: 'xenolab',
+    selectedUnitId: null,
+    targetingTool: null, // { crewId, toolId, toolType }
+    squadAttackers: new Set()
+  };
+
+  let nextId = 1;
+  function uid(prefix) { return `${prefix}_${nextId++}`; }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function rollDice(n) {
+    const rolls = [];
+    for (let i = 0; i < n; i++) rolls.push(1 + Math.floor(Math.random() * 6));
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    return { rolls, sum };
+  }
+
+  function createNewGame(mode = 'classic') {
+    nextId = 1;
+    undoStack = [];
+    const crew = CREW_ROSTER
+      .filter(c => mode === 'classic' ? true : c.skirmish)
+      .map(c => ({
+        ...c,
+        alive: true,
+        escaped: false,
+        movLeft: c.mov,
+        attacked: false,
+        hatchUsed: false,
+        tools: []
+      }));
+
+    const tools = [];
+    Object.entries(TOOL_TYPES).forEach(([type, def]) => {
+      const spawnList = mode === 'classic' ? def.spawns : def.spawns.slice(0, Math.max(1, def.spawns.length - 1));
+      spawnList.forEach(sectorId => {
+        tools.push({ id: uid('t'), type, sector: sectorId, carrierId: null, deployed: false });
+      });
+    });
+
+    const xenos = [];
+    xenos.push({ id: uid('x'), type: 'apex', sector: 'xenolab', stunned: false, movLeft: 2, attacked: false });
+    const podCount = mode === 'classic' ? 6 : 4;
+    for (let i = 0; i < podCount; i++) {
+      xenos.push({ id: uid('x'), type: 'pod', sector: 'xenolab', stunned: false, movLeft: 0, attacked: false });
+    }
+
+    state = {
+      mode,
+      turn: 1,
+      activePlayer: 'xeno', // 'xeno' | 'crew'
+      phase: 'bloom',       // xeno: 'bloom' | 'move' | 'attack' ; crew: 'move' | 'attack'
+      crew,
+      xenos,
+      tools,
+      sealedHatches: {},
+      launchedPods: {},
+      reactionDeck: shuffle(REACTION_DECK_TEMPLATE),
+      revealedReactions: {}, // toolType -> reaction card
+      coreScuttle: null,
+      winner: null,
+      log: []
+    };
+
+    ui.selectedSector = 'xenolab';
+    ui.selectedUnitId = null;
+    ui.targetingTool = null;
+    ui.squadAttackers.clear();
+
+    addLog(`Containment breach! Bioluminescent spores detected in Containment Lab! (${mode === 'classic' ? 'Full Deck 04' : 'Rapid Skirmish'})`, 'danger');
+    addLog(`Turn 1 — Xeno Bloom: Choose one evolutionary stage to BLOOM.`, 'xeno');
+
+    saveState();
+    renderAll();
+    showToast('TURN 1 • XENO BLOOM (BLOOM)', 'xeno');
+  }
+
+  function saveState() {
+    try { localStorage.setItem('xenobloom_save_v1', JSON.stringify({ state, nextId })); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('xenobloom_save_v1');
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.state && parsed.state.crew && parsed.state.xenos) {
+        state = parsed.state;
+        nextId = parsed.nextId || 500;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state));
+    if (undoStack.length > 15) undoStack.shift();
+    document.getElementById('btnUndo').disabled = false;
+  }
+
+  function popUndo() {
+    if (!undoStack.length) return;
+    state = JSON.parse(undoStack.pop());
+    ui.selectedUnitId = null;
+    ui.targetingTool = null;
+    ui.squadAttackers.clear();
+    document.getElementById('btnUndo').disabled = undoStack.length === 0;
+    SFX.click();
+    saveState();
+    renderAll();
+  }
+
+  function addLog(text, cls = '') {
+    state.log.unshift({ turn: state.turn, player: state.activePlayer, text, cls });
+    if (state.log.length > 90) state.log.pop();
+  }
+
+  /* =========================================================================
+     HELPERS: QUERIES, POOLS, REACHABILITY, BARRIERS
+  ========================================================================= */
+  function xenosInSector(sectorId) { return state.xenos.filter(x => x.sector === sectorId); }
+  function crewInSector(sectorId) { return state.crew.filter(c => c.alive && !c.escaped && c.sector === sectorId); }
+  function looseToolsInSector(sectorId) { return state.tools.filter(t => !t.carrierId && !t.deployed && t.sector === sectorId); }
+  function barriersInSector(sectorId) { return state.tools.filter(t => t.deployed && t.type === 'barrier' && t.sector === sectorId); }
+
+  function poolRemaining(type) {
+    const active = state.xenos.filter(x => x.type === type).length;
+    return Math.max(0, XENO_STAGES[type].poolMax - active);
+  }
+
+  function isHatchSealed(a, b) { return !!state.sealedHatches[edgeKey(a, b)]; }
+
+  function getAdjacentMoves(sectorId, side, movLeft, isApex = false) {
+    if (movLeft <= 0) return [];
+    const results = [];
+    for (const nxt of ADJ[sectorId]) {
+      if (state.launchedPods[nxt]) continue;
+      const sealed = isHatchSealed(sectorId, nxt);
+      if (side === 'xeno') {
+        if (sealed) {
+          if (!isApex || movLeft < 2) continue;
+          results.push({ sector: nxt, cost: 2, forceHatch: true });
+        } else {
+          results.push({ sector: nxt, cost: 1, forceHatch: false });
+        }
+      } else {
+        results.push({ sector: nxt, cost: 1, forceHatch: false });
+      }
+    }
+    return results;
+  }
+
+  function getSectorsInRange(startSector, maxRange) {
+    const dist = { [startSector]: 0 };
+    const q = [startSector];
+    while (q.length) {
+      const cur = q.shift();
+      if (dist[cur] >= maxRange) continue;
+      for (const nxt of ADJ[cur]) {
+        if (state.launchedPods[nxt]) continue;
+        if (isHatchSealed(cur, nxt)) continue;
+        if (dist[nxt] === undefined) {
+          dist[nxt] = dist[cur] + 1;
+          q.push(nxt);
+        }
+      }
+    }
+    return dist;
+  }
+
+  /* =========================================================================
+     DICE TRAY & TOAST
+  ========================================================================= */
+  function showDiceTray(rolls, kind, summaryHtml) {
+    const wrap = document.getElementById('diceResultWrap');
+    const dieClass = kind === 'xeno' ? 'xeno-die' : (kind === 'tool' ? 'tool-die' : 'crew-die');
+    const diceHtml = rolls.map(r => `<span class="die-chip ${dieClass}">${r}</span>`).join('');
+    wrap.innerHTML = `${diceHtml}<span class="dice-summary">${summaryHtml}</span>`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg, cls = 'xeno') {
+    const el = document.getElementById('turnToast');
+    el.textContent = msg;
+    el.className = `turn-toast ${cls} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* =========================================================================
+     CORE MECHANICS: BLOOM, BARRIERS, REACTION CARDS, COMBAT
+  ========================================================================= */
+
+  function advanceXenoSingle(x) {
+    if (x.type === 'apex') {
+      if (poolRemaining('pod') > 0) {
+        state.xenos.push({ id: uid('x'), type: 'pod', sector: x.sector, stunned: false, movLeft: 0, attacked: false });
+        return `Apex spawned a Pod in ${SECTOR_MAP[x.sector].name}`;
+      }
+      return `Apex tried to spawn a Pod (Pod pool empty!)`;
+    } else if (x.type === 'crawler') {
+      if (poolRemaining('apex') > 0) {
+        x.type = 'apex';
+        x.movLeft = 2;
+        return `Crawler matured into an Apex in ${SECTOR_MAP[x.sector].name}`;
+      }
+      return `Crawler could not mature (Apex pool empty!)`;
+    } else if (x.type === 'pod') {
+      if (poolRemaining('crawler') > 0) {
+        x.type = 'crawler';
+        x.movLeft = 1;
+        return `Pod hatched into a Crawler in ${SECTOR_MAP[x.sector].name}`;
+      }
+      return `Pod could not hatch (Crawler pool empty!)`;
+    } else if (x.type === 'sporeling') {
+      if (poolRemaining('crawler') > 0) {
+        x.type = 'crawler';
+        x.movLeft = 1;
+        return `Sporeling grew into a Crawler in ${SECTOR_MAP[x.sector].name}`;
+      }
+      return `Sporeling could not grow (Crawler pool empty!)`;
+    }
+    return '';
+  }
+
+  function performBloomPhase(stage) {
+    if (state.activePlayer !== 'xeno' || state.phase !== 'bloom') return;
+    pushUndo();
+    const eligible = state.xenos.filter(x => x.type === stage && !x.stunned);
+    let count = 0;
+    for (const x of eligible) {
+      if (stage === 'apex' && poolRemaining('pod') <= 0) break;
+      if (stage === 'crawler' && poolRemaining('apex') <= 0) break;
+      if ((stage === 'pod' || stage === 'sporeling') && poolRemaining('crawler') <= 0) break;
+      advanceXenoSingle(x);
+      count++;
+    }
+    SFX.bloom();
+    const labelMap = {
+      apex: `Apexes spawned ${count} new Pod${count === 1 ? '' : 's'}!`,
+      crawler: `${count} Crawler${count === 1 ? '' : 's'} matured into Apexes!`,
+      pod: `${count} Pod${count === 1 ? '' : 's'} hatched into Crawlers!`,
+      sporeling: `${count} Sporeling${count === 1 ? '' : 's'} grew into Crawlers!`
+    };
+    addLog(`BLOOM: ${labelMap[stage]}`, 'xeno');
+    showDiceTray([], 'xeno', `🧬 ${labelMap[stage]}`);
+
+    state.phase = 'move';
+    state.xenos.forEach(x => {
+      x.movLeft = x.stunned ? 0 : XENO_STAGES[x.type].mov;
+      x.attacked = false;
+    });
+
+    checkAllActiveBarriers();
+    saveState();
+    renderAll();
+  }
+
+  function checkAllActiveBarriers() {
+    const barrierSectors = [...new Set(state.tools.filter(t => t.deployed && t.type === 'barrier').map(t => t.sector))];
+    for (const sId of barrierSectors) {
+      const xs = xenosInSector(sId);
+      if (xs.length > 0) {
+        triggerToolEffect('barrier', null, sId, xs.map(x => x.id), null, true);
+        break;
+      }
+    }
+  }
+
+  function moveXenoTo(xenoId, targetSector, cost, forceHatch) {
+    const x = state.xenos.find(m => m.id === xenoId);
+    if (!x || x.stunned || x.movLeft < cost) return;
+    pushUndo();
+    const oldSector = x.sector;
+    if (forceHatch) {
+      delete state.sealedHatches[edgeKey(oldSector, targetSector)];
+      addLog(`Apex tore open the sealed bulkhead between ${SECTOR_MAP[oldSector].name} and ${SECTOR_MAP[targetSector].name}!`, 'xeno');
+      SFX.hatch();
+    } else {
+      SFX.move();
+    }
+    x.sector = targetSector;
+    x.movLeft -= cost;
+
+    if (crewInSector(targetSector).length > 0) {
+      x.movLeft = 0;
+      addLog(`${XENO_STAGES[x.type].name} entered ${SECTOR_MAP[targetSector].name} and engaged the Crew!`, 'xeno');
+    } else {
+      addLog(`${XENO_STAGES[x.type].name} moved to ${SECTOR_MAP[targetSector].name}.`, 'xeno');
+    }
+
+    if (barriersInSector(targetSector).length > 0) {
+      x.movLeft = 0;
+      ui.selectedSector = targetSector;
+      ui.selectedUnitId = null;
+      triggerToolEffect('barrier', null, targetSector, [x.id], null, true);
+      return;
+    }
+
+    ui.selectedSector = targetSector;
+    if (x.movLeft <= 0) ui.selectedUnitId = null;
+    saveState();
+    renderAll();
+  }
+
+  function moveCrewTo(crewId, targetSector) {
+    const c = state.crew.find(x => x.id === crewId);
+    if (!c || !c.alive || c.escaped || c.movLeft < 1) return;
+    pushUndo();
+    c.sector = targetSector;
+    c.movLeft -= 1;
+    SFX.move();
+
+    if (xenosInSector(targetSector).length > 0) {
+      c.movLeft = 0;
+      addLog(`${c.name} entered ${SECTOR_MAP[targetSector].name} and encountered Xeno Bloom!`, 'crew');
+    } else if (barriersInSector(targetSector).length > 0) {
+      c.movLeft = 0;
+      addLog(`${c.name} carefully stepped into the energized ${SECTOR_MAP[targetSector].name} and halted.`, 'crew');
+    } else {
+      addLog(`${c.name} moved to ${SECTOR_MAP[targetSector].name}.`, 'crew');
+    }
+
+    ui.selectedSector = targetSector;
+    if (c.movLeft <= 0) ui.selectedUnitId = null;
+    saveState();
+    renderAll();
+  }
+
+  function pickupTool(crewId, toolId) {
+    const c = state.crew.find(x => x.id === crewId);
+    const t = state.tools.find(x => x.id === toolId);
+    if (!c || !t || c.noTools) return;
+    const maxCarry = c.maxCarry || 2;
+    if (c.tools.length >= maxCarry) {
+      showToast(`${c.name} can only carry ${maxCarry} items!`, 'warn');
+      return;
+    }
+    pushUndo();
+    t.carrierId = c.id;
+    t.sector = null;
+    c.tools.push(t.id);
+    SFX.click();
+    addLog(`${c.name} picked up ${TOOL_TYPES[t.type].name} in ${SECTOR_MAP[c.sector].name}.`, 'crew');
+    saveState();
+    renderAll();
+  }
+
+  function dropTool(crewId, toolId) {
+    const c = state.crew.find(x => x.id === crewId);
+    const t = state.tools.find(x => x.id === toolId);
+    if (!c || !t) return;
+    pushUndo();
+    c.tools = c.tools.filter(id => id !== toolId);
+    t.carrierId = null;
+    t.sector = c.sector;
+    SFX.click();
+    addLog(`${c.name} dropped ${TOOL_TYPES[t.type].name} in ${SECTOR_MAP[c.sector].name}.`, 'crew');
+    saveState();
+    renderAll();
+  }
+
+  function deployBarrier(crewId, toolId) {
+    const c = state.crew.find(x => x.id === crewId);
+    const t = state.tools.find(x => x.id === toolId);
+    if (!c || !t || t.type !== 'barrier') return;
+    pushUndo();
+    c.tools = c.tools.filter(id => id !== toolId);
+    t.carrierId = null;
+    t.sector = c.sector;
+    t.deployed = true;
+    SFX.goodCard();
+    addLog(`${c.name} activated an Arc Barrier in ${SECTOR_MAP[c.sector].name}!`, 'tool');
+
+    const xs = xenosInSector(c.sector);
+    if (xs.length > 0) {
+      triggerToolEffect('barrier', c.id, c.sector, xs.map(x => x.id), t.id, true);
+      return;
+    }
+    saveState();
+    renderAll();
+  }
+
+  function dismantleBarrier(crewId, toolId) {
+    const c = state.crew.find(x => x.id === crewId);
+    const t = state.tools.find(x => x.id === toolId);
+    if (!c || !t || !t.deployed) return;
+    pushUndo();
+    t.deployed = false;
+    SFX.click();
+    addLog(`${c.name} powered down the Arc Barrier in ${SECTOR_MAP[c.sector].name}.`, 'crew');
+    saveState();
+    renderAll();
+  }
+
+  function toggleHatch(secA, secB, crewId) {
+    const c = state.crew.find(x => x.id === crewId);
+    if (!c || c.hatchUsed) return;
+    pushUndo();
+    const key = edgeKey(secA, secB);
+    if (state.sealedHatches[key]) {
+      delete state.sealedHatches[key];
+      addLog(`${c.name} unsealed the bulkhead between ${SECTOR_MAP[secA].name} and ${SECTOR_MAP[secB].name}.`, 'crew');
+    } else {
+      state.sealedHatches[key] = true;
+      addLog(`${c.name} SEALED the bulkhead between ${SECTOR_MAP[secA].name} and ${SECTOR_MAP[secB].name}!`, 'crew');
+    }
+    c.hatchUsed = true;
+    SFX.hatch();
+    saveState();
+    renderAll();
+  }
+
+  function armCoreScuttle(crewId) {
+    const c = state.crew.find(x => x.id === crewId);
+    if (!c || c.sector !== 'helm' || state.coreScuttle !== null) return;
+    state.coreScuttle = 3;
+    SFX.alarm();
+    addLog(`☢ ${c.name} ARMED CORE SCUTTLE! The R.V. Hyperion will detonate in 3 turns!`, 'danger');
+    showToast('☢ CORE SCUTTLE ARMED! 3 TURNS!', 'warn');
+    saveState();
+    renderAll();
+  }
+
+  function launchEscapePod(sectorId) {
+    const s = SECTOR_MAP[sectorId];
+    if (!s || s.type !== 'pod' || state.launchedPods[sectorId]) return;
+    const crewHere = crewInSector(sectorId);
+    if (crewHere.length === 0) return;
+    if (xenosInSector(sectorId).length > 0) {
+      showToast('Clear all organisms before launching the pod!', 'warn');
+      return;
+    }
+    const toEvac = crewHere.slice(0, s.capacity);
+    toEvac.forEach(c => {
+      c.escaped = true;
+      c.movLeft = 0;
+      c.attacked = true;
+    });
+    state.launchedPods[sectorId] = { turn: state.turn, crewNames: toEvac.map(c => c.name) };
+    SFX.goodCard();
+    addLog(`🚀 ${s.name} LAUNCHED into open space with ${toEvac.length} Crew (${toEvac.map(c => c.short).join(', ')})!`, 'crew');
+    showToast(`🚀 ${s.name} LAUNCHED! (${toEvac.length} EVACUATED)`, 'crew');
+    checkVictory();
+    saveState();
+    renderAll();
+  }
+
+  /* =========================================================================
+     TOOL USE & BIO-REACTION REVEAL
+  ========================================================================= */
+  function startToolTargeting(crewId, toolId) {
+    const t = state.tools.find(x => x.id === toolId);
+    if (!t) return;
+    ui.targetingTool = { crewId, toolId, toolType: t.type };
+    ui.selectedUnitId = null;
+    SFX.click();
+    renderAll();
+  }
+
+  function cancelToolTargeting() {
+    ui.targetingTool = null;
+    renderAll();
+  }
+
+  function triggerToolEffect(toolType, crewId, targetSectorId, targetXenoIds, toolId, isBarrier = false) {
+    const tDef = TOOL_TYPES[toolType];
+    if (crewId && !isBarrier) {
+      const c = state.crew.find(x => x.id === crewId);
+      if (c) c.attacked = true;
+      if (tDef.singleUse && toolId) {
+        if (c) c.tools = c.tools.filter(id => id !== toolId);
+        state.tools = state.tools.filter(x => x.id !== toolId);
+      }
+    }
+    ui.targetingTool = null;
+
+    const executeEffect = (card) => {
+      applyReactionToTargets(toolType, card, crewId, targetSectorId, targetXenoIds, isBarrier);
+      checkVictory();
+      saveState();
+      renderAll();
+    };
+
+    if (!state.revealedReactions[toolType]) {
+      const drawn = state.reactionDeck.pop() || { kind: 'none', dice: 0, label: 'Inert (No Effect)', css: 'react-none', modalClass: 'neutral', desc: 'Zero bio-response.' };
+      state.revealedReactions[toolType] = drawn;
+      addLog(`🧪 FIELD TEST: ${tDef.name} logged ➔ ${drawn.label.toUpperCase()}!`, 'tool');
+
+      if (drawn.modalClass === 'bad') SFX.badCard();
+      else SFX.goodCard();
+
+      document.getElementById('reactToolTitle').textContent = `${tDef.icon} ${tDef.name}`;
+      document.getElementById('reactToolRepeat').textContent = tDef.name + 's';
+      const card = document.getElementById('reactVisualCard');
+      card.className = `reaction-card-visual ${drawn.modalClass}`;
+      document.getElementById('reactEffectName').textContent = drawn.label;
+      document.getElementById('reactEffectDesc').textContent = drawn.desc;
+      document.getElementById('reactionModal').classList.add('open');
+
+      pendingCardResolve = () => {
+        document.getElementById('reactionModal').classList.remove('open');
+        pendingCardResolve = null;
+        executeEffect(drawn);
+      };
+      saveState();
+      renderAll();
+    } else {
+      executeEffect(state.revealedReactions[toolType]);
+    }
+  }
+
+  function applyReactionToTargets(toolType, card, crewId, targetSectorId, targetXenoIds, isBarrier) {
+    const tDef = TOOL_TYPES[toolType];
+    const actorName = isBarrier ? 'Arc Barrier' : (state.crew.find(c => c.id === crewId)?.name || 'Crew');
+    const targets = state.xenos.filter(x => targetXenoIds.includes(x.id));
+    if (targets.length === 0) return;
+
+    let allRolls = [];
+    let summaries = [];
+
+    for (const x of targets) {
+      const xs = XENO_STAGES[x.type];
+      if (card.kind === 'none') {
+        summaries.push(`${xs.name}: Inert!`);
+      } else if (card.kind === 'kill') {
+        const res = rollDice(card.dice);
+        allRolls.push(...res.rolls);
+        if (res.sum >= xs.hp) {
+          state.xenos = state.xenos.filter(m => m.id !== x.id);
+          summaries.push(`${xs.name} (${res.sum} ≥ ${xs.hp}): PURGED! 💀`);
+          SFX.kill();
+        } else {
+          summaries.push(`${xs.name} (${res.sum} < ${xs.hp}): Endured`);
+        }
+      } else if (card.kind === 'stun') {
+        const res = rollDice(card.dice);
+        allRolls.push(...res.rolls);
+        if (res.sum >= xs.hp) {
+          x.stunned = true;
+          x.movLeft = 0;
+          summaries.push(`${xs.name} (${res.sum} ≥ ${xs.hp}): STASIS! 💫`);
+          SFX.kill();
+        } else {
+          summaries.push(`${xs.name} (${res.sum} < ${xs.hp}): Resisted`);
+        }
+      } else if (card.kind === 'devolve') {
+        if (x.type === 'apex') {
+          if (poolRemaining('crawler') > 0) {
+            x.type = 'crawler';
+            x.movLeft = Math.min(x.movLeft, 1);
+            summaries.push(`Apex devolved to Crawler!`);
+          } else {
+            state.xenos = state.xenos.filter(m => m.id !== x.id);
+            summaries.push(`Apex dissolved completely!`);
+          }
+        } else {
+          state.xenos = state.xenos.filter(m => m.id !== x.id);
+          summaries.push(`${xs.name} dissolved completely! ✨`);
+        }
+        SFX.kill();
+      } else if (card.kind === 'bloom') {
+        const note = advanceXenoSingle(x);
+        summaries.push(`CATALYST! ${note}`);
+        SFX.bloom();
+      } else if (card.kind === 'split') {
+        const res = rollDice(1);
+        allRolls.push(...res.rolls);
+        const sec = x.sector;
+        state.xenos = state.xenos.filter(m => m.id !== x.id);
+        const toSpawn = Math.min(res.sum, poolRemaining('sporeling'));
+        for (let i = 0; i < toSpawn; i++) {
+          state.xenos.push({ id: uid('x'), type: 'sporeling', sector: sec, stunned: false, movLeft: 0, attacked: false });
+        }
+        summaries.push(`${xs.name} ruptured into ${toSpawn} Sporeling${toSpawn === 1 ? '' : 's'}! 💥`);
+        SFX.badCard();
+      }
+    }
+
+    const msg = `${actorName} used ${tDef.name} (${card.label}) in ${SECTOR_MAP[targetSectorId].name}: ${summaries.join(' | ')}`;
+    addLog(msg, card.modalClass === 'bad' ? 'danger' : 'tool');
+    showDiceTray(allRolls.slice(0, 12), 'tool', `${tDef.icon} ${summaries.slice(0, 3).join(' • ')}${summaries.length > 3 ? ` (+${summaries.length - 3} more)` : ''}`);
+  }
+
+  /* =========================================================================
+     CLOSE-QUARTERS COMBAT
+  ========================================================================= */
+  function xenoAssaultCrew(targetCrewId) {
+    if (state.activePlayer !== 'xeno' || state.phase !== 'attack') return;
+    const target = state.crew.find(c => c.id === targetCrewId && c.alive && !c.escaped);
+    if (!target) return;
+
+    const attackers = state.xenos.filter(x => ui.squadAttackers.has(x.id) && x.sector === target.sector && !x.stunned && !x.attacked && XENO_STAGES[x.type].atk > 0);
+    if (attackers.length === 0) {
+      showToast('Select at least 1 active organism to assault!', 'warn');
+      return;
+    }
+
+    const totalDice = attackers.reduce((acc, x) => acc + XENO_STAGES[x.type].atk, 0);
+    const res = rollDice(totalDice);
+    SFX.dice();
+    attackers.forEach(x => { x.attacked = true; });
+    ui.squadAttackers.clear();
+
+    if (res.sum >= target.hp) {
+      target.alive = false;
+      target.tools.forEach(tId => {
+        const t = state.tools.find(i => i.id === tId);
+        if (t) { t.carrierId = null; t.sector = target.sector; }
+      });
+      target.tools = [];
+
+      const priority = { apex: 1, crawler: 2, sporeling: 3 };
+      const grower = attackers.slice().sort((a, b) => priority[a.type] - priority[b.type])[0];
+      const growNote = grower ? advanceXenoSingle(grower) : '';
+      SFX.consume();
+
+      addLog(`🩸 CONSUMED! Xeno Bloom rolled ${res.sum} (≥ ${target.hp}) and overwhelmed ${target.name} in ${SECTOR_MAP[target.sector].name}! Free Bloom: ${growNote}`, 'danger');
+      showDiceTray(res.rolls, 'xeno', `<span style="color:#fb7185">SUM ${res.sum} ≥ ${target.hp} — ${target.name} CONSUMED!</span> (${growNote})`);
+    } else {
+      addLog(`Xeno Bloom assaulted ${target.name} in ${SECTOR_MAP[target.sector].name} — rolled ${res.sum} (< ${target.hp}), repelled!`, 'xeno');
+      showDiceTray(res.rolls, 'xeno', `SUM ${res.sum} < ${target.hp} — ${target.name} held them back!`);
+    }
+
+    checkVictory();
+    saveState();
+    renderAll();
+  }
+
+  function crewBrawlAttack(targetXenoId) {
+    if (state.activePlayer !== 'crew' || state.phase !== 'attack') return;
+    const target = state.xenos.find(x => x.id === targetXenoId);
+    if (!target) return;
+    const xs = XENO_STAGES[target.type];
+
+    const attackers = state.crew.filter(c => ui.squadAttackers.has(c.id) && c.alive && !c.escaped && c.sector === target.sector && !c.attacked);
+    if (attackers.length === 0) {
+      showToast('Select at least 1 Crew member for close-quarters brawl!', 'warn');
+      return;
+    }
+
+    const totalDice = attackers.reduce((acc, c) => acc + c.atk, 0);
+    const res = rollDice(totalDice);
+    SFX.dice();
+    attackers.forEach(c => { c.attacked = true; });
+    ui.squadAttackers.clear();
+
+    const names = attackers.map(c => c.short).join('+');
+    if (res.sum >= xs.hp) {
+      state.xenos = state.xenos.filter(x => x.id !== target.id);
+      SFX.kill();
+      addLog(`💥 ${names} neutralized ${xs.name} in close combat in ${SECTOR_MAP[target.sector].name} (rolled ${res.sum} ≥ ${xs.hp})!`, 'crew');
+      showDiceTray(res.rolls, 'crew', `<span style="color:#2dd4bf">SUM ${res.sum} ≥ ${xs.hp} — ${xs.name} PURGED!</span>`);
+    } else {
+      addLog(`${names} brawled ${xs.name} in ${SECTOR_MAP[target.sector].name} — rolled ${res.sum} (< ${xs.hp}), no kill.`, 'crew');
+      showDiceTray(res.rolls, 'crew', `SUM ${res.sum} < ${xs.hp} — ${xs.name} survived!`);
+    }
+
+    checkVictory();
+    saveState();
+    renderAll();
+  }
+
+  /* =========================================================================
+     TURN & PHASE PROGRESSION
+  ========================================================================= */
+  function advancePhase() {
+    if (state.winner) return;
+    undoStack = [];
+    document.getElementById('btnUndo').disabled = true;
+    ui.selectedUnitId = null;
+    ui.targetingTool = null;
+    ui.squadAttackers.clear();
+    SFX.click();
+
+    if (state.activePlayer === 'xeno') {
+      if (state.phase === 'bloom') {
+        state.phase = 'move';
+        state.xenos.forEach(x => {
+          x.movLeft = x.stunned ? 0 : XENO_STAGES[x.type].mov;
+          x.attacked = false;
+        });
+        addLog(`Xeno Bloom skipped BLOOM phase.`, 'xeno');
+      } else if (state.phase === 'move') {
+        state.phase = 'attack';
+        const combatSector = SECTORS.find(s => xenosInSector(s.id).some(x => !x.stunned && XENO_STAGES[x.type].atk > 0) && crewInSector(s.id).length > 0);
+        if (combatSector) ui.selectedSector = combatSector.id;
+      } else if (state.phase === 'attack') {
+        state.xenos.forEach(x => { x.stunned = false; x.attacked = false; });
+        state.activePlayer = 'crew';
+        state.phase = 'move';
+        state.crew.forEach(c => {
+          c.movLeft = c.mov;
+          c.attacked = false;
+          c.hatchUsed = false;
+        });
+        addLog(`Turn ${state.turn} — Survey Crew Turn (Move & Gear).`, 'crew');
+        showToast(`TURN ${state.turn} • SURVEY CREW`, 'crew');
+      }
+    } else {
+      if (state.phase === 'move') {
+        state.phase = 'attack';
+        const combatSector = SECTORS.find(s => crewInSector(s.id).length > 0 && xenosInSector(s.id).length > 0);
+        if (combatSector) ui.selectedSector = combatSector.id;
+      } else if (state.phase === 'attack') {
+        if (state.coreScuttle !== null) {
+          state.coreScuttle -= 1;
+          if (state.coreScuttle <= 0) {
+            triggerCoreScuttleExplosion();
+            return;
+          } else {
+            SFX.alarm();
+            addLog(`☢ CORE SCUTTLE WARNING: ${state.coreScuttle} turn${state.coreScuttle === 1 ? '' : 's'} remaining!`, 'danger');
+          }
+        }
+        state.turn += 1;
+        state.activePlayer = 'xeno';
+        state.phase = 'bloom';
+        addLog(`Turn ${state.turn} — Xeno Bloom Turn (BLOOM).`, 'xeno');
+        showToast(`TURN ${state.turn} • XENO BLOOM (BLOOM)`, 'xeno');
+      }
+    }
+
+    checkVictory();
+    saveState();
+    renderAll();
+  }
+
+  function triggerCoreScuttleExplosion() {
+    SFX.alarm();
+    state.crew.forEach(c => { if (!c.escaped) c.alive = false; });
+    state.xenos = [];
+    const escapedCount = state.crew.filter(c => c.escaped).length;
+    if (escapedCount > 0) {
+      state.winner = {
+        side: 'crew',
+        icon: '🚀',
+        title: 'CREW EVACUATION VICTORY!',
+        desc: `The R.V. Hyperion's fusion core breached cleanly, incinerating the entire Xeno Bloom! ${escapedCount} Survey Crew member${escapedCount === 1 ? '' : 's'} escaped in the pods.`
+      };
+    } else {
+      state.winner = {
+        side: 'draw',
+        icon: '💥',
+        title: 'TOTAL CONTAINMENT LOSS!',
+        desc: `The R.V. Hyperion scuttled with all hands and all organisms still aboard. The outbreak ends here — at maximum cost.`
+      };
+    }
+    addLog(`💥 CORE DETONATION! The R.V. Hyperion has been scuttled!`, 'danger');
+    saveState();
+    renderAll();
+    openVictoryModal();
+  }
+
+  function checkVictory() {
+    if (state.winner) return;
+    const aliveCrewOnShip = state.crew.filter(c => c.alive && !c.escaped).length;
+    const escapedCrew = state.crew.filter(c => c.escaped).length;
+    const xenosLeft = state.xenos.length;
+
+    if (xenosLeft === 0) {
+      state.winner = {
+        side: 'crew',
+        icon: '🏆',
+        title: 'SURVEY CREW VICTORY!',
+        desc: `Every trace of the Xeno Bloom aboard the R.V. Hyperion has been purged! ${aliveCrewOnShip + escapedCrew} Crew members survived.`
+      };
+      SFX.goodCard();
+      openVictoryModal();
+    } else if (aliveCrewOnShip === 0) {
+      if (state.coreScuttle !== null) {
+        triggerCoreScuttleExplosion();
+        return;
+      }
+      state.winner = {
+        side: 'xeno',
+        icon: '🧬',
+        title: 'XENO BLOOM OVERRUN!',
+        desc: escapedCrew > 0
+          ? `Deck 04 is fully colonized by ${xenosLeft} organisms! (${escapedCrew} Crew fled in pods, abandoning the Hyperion to the Bloom!)`
+          : `All Survey Crew aboard have been consumed! The R.V. Hyperion is now a drifting hive for the Xeno Bloom!`
+      };
+      SFX.consume();
+      openVictoryModal();
+    }
+  }
+
+  function openVictoryModal() {
+    if (!state.winner) return;
+    document.getElementById('victoryIcon').textContent = state.winner.icon;
+    document.getElementById('victoryTitle').textContent = state.winner.title;
+    document.getElementById('victoryTitle').style.color = state.winner.side === 'crew' ? '#38bdf8' : (state.winner.side === 'xeno' ? '#e879f9' : '#fbbf24');
+    document.getElementById('victoryDesc').textContent = state.winner.desc;
+    const survived = state.crew.filter(c => c.alive && !c.escaped).length;
+    const escaped = state.crew.filter(c => c.escaped).length;
+    const tested = Object.keys(state.revealedReactions).length;
+    document.getElementById('victoryStats').innerHTML = `
+      <div class="stat-card"><div class="label">Turns Played</div><div class="val">${state.turn}</div></div>
+      <div class="stat-card"><div class="label">Crew Survived</div><div class="val" style="color:var(--crew-color)">${survived + escaped}</div></div>
+      <div class="stat-card"><div class="label">Organisms Left</div><div class="val" style="color:var(--xeno-color)">${state.xenos.length}</div></div>
+      <div class="stat-card"><div class="label">Tools Tested</div><div class="val" style="color:var(--tool-color)">${tested}/12</div></div>
+    `;
+    document.getElementById('victoryModal').classList.add('open');
+  }
+
+  /* =========================================================================
+     SVG BOARD RENDERING
+  ========================================================================= */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function sectorCenter(s) { return { x: s.x + s.w / 2, y: s.y + s.h / 2 }; }
+
+  function renderBoard() {
+    const linksLayer = document.getElementById('linksLayer');
+    const roomsLayer = document.getElementById('roomsLayer');
+    const hatchesLayer = document.getElementById('hatchesLayer');
+    const tokensLayer = document.getElementById('tokensLayer');
+    linksLayer.innerHTML = '';
+    roomsLayer.innerHTML = '';
+    hatchesLayer.innerHTML = '';
+    tokensLayer.innerHTML = '';
+
+    const reachableMap = {};
+    const targetableSet = new Set();
+
+    if (ui.selectedUnitId) {
+      if (state.activePlayer === 'xeno' && state.phase === 'move') {
+        const x = state.xenos.find(m => m.id === ui.selectedUnitId);
+        if (x && !x.stunned && x.movLeft > 0) {
+          getAdjacentMoves(x.sector, 'xeno', x.movLeft, x.type === 'apex').forEach(mv => { reachableMap[mv.sector] = mv; });
+        }
+      } else if (state.activePlayer === 'crew' && state.phase === 'move') {
+        const c = state.crew.find(u => u.id === ui.selectedUnitId);
+        if (c && c.alive && !c.escaped && c.movLeft > 0) {
+          getAdjacentMoves(c.sector, 'crew', c.movLeft, false).forEach(mv => { reachableMap[mv.sector] = mv; });
+        }
+      }
+    }
+
+    if (ui.targetingTool) {
+      const c = state.crew.find(u => u.id === ui.targetingTool.crewId);
+      const tDef = TOOL_TYPES[ui.targetingTool.toolType];
+      if (c && tDef) {
+        const inRange = getSectorsInRange(c.sector, tDef.range);
+        Object.keys(inRange).forEach(sId => {
+          if (xenosInSector(sId).length > 0) targetableSet.add(sId);
+        });
+      }
+    }
+
+    // 1. Links
+    LINKS.forEach(([aId, bId]) => {
+      const a = sectorCenter(SECTOR_MAP[aId]);
+      const b = sectorCenter(SECTOR_MAP[bId]);
+      const sealed = isHatchSealed(aId, bId);
+      linksLayer.appendChild(svgEl('line', {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: sealed ? '#f43f5e' : '#354570',
+        'stroke-width': sealed ? 4 : 8,
+        'stroke-dasharray': sealed ? '5 4' : 'none',
+        'stroke-linecap': 'round'
+      }));
+    });
+
+    // 2. Sectors
+    SECTORS.forEach(s => {
+      const launched = !!state.launchedPods[s.id];
+      const g = svgEl('g', { class: 'room-group', 'data-sector': s.id });
+
+      if (ui.selectedSector === s.id) g.classList.add('selected');
+      if (reachableMap[s.id]) g.classList.add(state.activePlayer === 'xeno' ? 'reachable-xeno' : 'reachable');
+      if (targetableSet.has(s.id)) g.classList.add('targetable');
+
+      g.appendChild(svgEl('rect', {
+        class: 'room-shape',
+        x: s.x, y: s.y, width: s.w, height: s.h,
+        rx: s.type === 'corridor' ? 7 : 10,
+        fill: launched ? '#0b0e1a' : s.fill,
+        stroke: launched ? '#334155' : s.stroke,
+        'stroke-width': s.type === 'pod' ? 2.4 : 1.8,
+        'fill-opacity': launched ? 0.55 : 0.92
+      }));
+
+      if (barriersInSector(s.id).length > 0) {
+        g.appendChild(svgEl('rect', {
+          x: s.x + 3, y: s.y + 3, width: s.w - 6, height: s.h - 6,
+          rx: 7, fill: 'rgba(56, 189, 248, 0.14)',
+          stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '4 3',
+          'pointer-events': 'none'
+        }));
+      }
+
+      const lbl = svgEl('text', { x: s.x + 7, y: s.y + 14, class: 'room-label' });
+      lbl.textContent = launched ? `${s.name} (GONE)` : s.name;
+      g.appendChild(lbl);
+
+      if (s.id === 'helm') {
+        const badge = svgEl('text', { x: s.x + s.w - 7, y: s.y + 14, 'text-anchor': 'end', 'font-size': 10, fill: state.coreScuttle !== null ? '#fb7185' : '#94a3b8', 'pointer-events': 'none' });
+        badge.textContent = state.coreScuttle !== null ? `☢${state.coreScuttle}` : '★';
+        g.appendChild(badge);
+      } else if (s.type === 'pod' && !launched) {
+        const badge = svgEl('text', { x: s.x + s.w - 7, y: s.y + 14, 'text-anchor': 'end', 'font-size': 9.5, fill: '#fda4af', 'pointer-events': 'none', 'font-weight': 700 });
+        badge.textContent = `🚀${s.capacity}`;
+        g.appendChild(badge);
+      }
+
+      g.addEventListener('click', () => handleSectorClick(s.id, reachableMap[s.id], targetableSet.has(s.id)));
+      roomsLayer.appendChild(g);
+    });
+
+    // 3. Sealed Bulkhead Badges
+    LINKS.forEach(([aId, bId]) => {
+      if (!isHatchSealed(aId, bId)) return;
+      const a = sectorCenter(SECTOR_MAP[aId]);
+      const b = sectorCenter(SECTOR_MAP[bId]);
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const hg = svgEl('g', { class: 'hatch-marker' });
+      hg.appendChild(svgEl('circle', { cx: mx, cy: my, r: 8, fill: '#9f1239', stroke: '#fda4af', 'stroke-width': 1.5 }));
+      const txt = svgEl('text', { x: mx, y: my + 3.5, 'text-anchor': 'middle', 'font-size': 9, fill: '#fff', 'font-weight': 900, 'pointer-events': 'none' });
+      txt.textContent = '🔒';
+      hg.appendChild(txt);
+      hatchesLayer.appendChild(hg);
+    });
+
+    // 4. Compact Unit & Gear Chips
+    SECTORS.forEach(s => {
+      if (state.launchedPods[s.id]) return;
+      const crewHere = crewInSector(s.id);
+      const xenosHere = xenosInSector(s.id);
+      const toolsHere = looseToolsInSector(s.id);
+      const hasBarrier = barriersInSector(s.id).length > 0;
+
+      const innerY = s.y + 23;
+      const innerX = s.x + 7;
+      const maxW = s.w - 14;
+
+      if (xenosHere.length > 0) {
+        const counts = { apex: 0, crawler: 0, sporeling: 0, pod: 0 };
+        let anyStunned = false;
+        xenosHere.forEach(x => { counts[x.type]++; if (x.stunned) anyStunned = true; });
+        const entries = Object.entries(counts).filter(([, v]) => v > 0);
+        let cx = innerX;
+        entries.forEach(([type, cnt]) => {
+          const xs = XENO_STAGES[type];
+          const pillW = cnt > 1 ? 33 : 22;
+          if (cx + pillW > s.x + s.w - 4) return;
+          tokensLayer.appendChild(svgEl('rect', {
+            x: cx, y: innerY, width: pillW, height: 20, rx: 10,
+            fill: '#260b30', stroke: xs.color, 'stroke-width': 1.6, 'pointer-events': 'none'
+          }));
+          const t = svgEl('text', { x: cx + pillW / 2, y: innerY + 13.5, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#fdf4ff', 'font-weight': 800, 'pointer-events': 'none' });
+          t.textContent = cnt > 1 ? `${xs.icon}${cnt}` : xs.icon;
+          tokensLayer.appendChild(t);
+          cx += pillW + 3;
+        });
+        if (anyStunned) {
+          const st = svgEl('text', { x: s.x + s.w - 8, y: innerY + 13, 'text-anchor': 'end', 'font-size': 10, fill: '#7dd3fc', 'pointer-events': 'none' });
+          st.textContent = '💫';
+          tokensLayer.appendChild(st);
+        }
+      }
+
+      const crewY = xenosHere.length > 0 ? innerY + 24 : innerY + 2;
+      if (crewHere.length > 0) {
+        const maxShow = Math.max(2, Math.floor(maxW / 26));
+        const showList = crewHere.slice(0, maxShow);
+        let cx = innerX;
+        showList.forEach(c => {
+          const isSel = ui.selectedUnitId === c.id;
+          const canAct = state.activePlayer === 'crew' && ((state.phase === 'move' && c.movLeft > 0) || (state.phase === 'attack' && !c.attacked));
+          tokensLayer.appendChild(svgEl('rect', {
+            x: cx, y: crewY, width: 22, height: 20, rx: 4,
+            fill: isSel ? '#0369a1' : '#0f2744',
+            stroke: isSel ? '#fde047' : (canAct ? '#38bdf8' : '#475569'),
+            'stroke-width': isSel ? 2.2 : 1.4,
+            'pointer-events': 'none'
+          }));
+          const t = svgEl('text', { x: cx + 11, y: crewY + 14, 'text-anchor': 'middle', 'font-size': 11, 'pointer-events': 'none' });
+          t.textContent = c.icon;
+          tokensLayer.appendChild(t);
+          cx += 25;
+        });
+        if (crewHere.length > showList.length) {
+          const more = svgEl('text', { x: cx + 2, y: crewY + 14, 'font-size': 10, fill: '#bae6fd', 'font-weight': 800, 'pointer-events': 'none' });
+          more.textContent = `+${crewHere.length - showList.length}`;
+          tokensLayer.appendChild(more);
+        }
+      }
+
+      if (toolsHere.length > 0 || hasBarrier) {
+        const wy = s.y + s.h - 7;
+        const txt = svgEl('text', { x: s.x + s.w - 6, y: wy, 'text-anchor': 'end', 'font-size': 10, fill: '#fde047', 'font-weight': 800, 'pointer-events': 'none' });
+        const parts = [];
+        if (hasBarrier) parts.push('⚡ARC');
+        if (toolsHere.length > 0) parts.push(`📦${toolsHere.length}`);
+        txt.textContent = parts.join(' ');
+        tokensLayer.appendChild(txt);
+      }
+    });
+  }
+
+  function handleSectorClick(sectorId, moveInfo, isTargetable) {
+    if (state.winner) return;
+
+    if (ui.targetingTool) {
+      if (!isTargetable) {
+        showToast('Select a glowing RED sector in range with organisms!', 'warn');
+        return;
+      }
+      const tDef = TOOL_TYPES[ui.targetingTool.toolType];
+      const xs = xenosInSector(sectorId);
+      if (tDef.area) {
+        triggerToolEffect(ui.targetingTool.toolType, ui.targetingTool.crewId, sectorId, xs.map(x => x.id), ui.targetingTool.toolId);
+        return;
+      } else if (xs.length === 1) {
+        triggerToolEffect(ui.targetingTool.toolType, ui.targetingTool.crewId, sectorId, [xs[0].id], ui.targetingTool.toolId);
+        return;
+      } else {
+        ui.selectedSector = sectorId;
+        showToast(`Choose exact target in ${SECTOR_MAP[sectorId].name} ➔`, 'crew');
+        renderAll();
+        return;
+      }
+    }
+
+    if (ui.selectedUnitId && moveInfo) {
+      if (state.activePlayer === 'xeno' && state.phase === 'move') {
+        moveXenoTo(ui.selectedUnitId, sectorId, moveInfo.cost, moveInfo.forceHatch);
+        return;
+      } else if (state.activePlayer === 'crew' && state.phase === 'move') {
+        moveCrewTo(ui.selectedUnitId, sectorId);
+        return;
+      }
+    }
+
+    SFX.click();
+    ui.selectedSector = sectorId;
+    ui.selectedUnitId = null;
+    ui.squadAttackers.clear();
+    renderAll();
+  }
+
+  /* =========================================================================
+     SIDEBAR & HUD RENDERING
+  ========================================================================= */
+  function renderHUD() {
+    const hud = document.getElementById('turnHud');
+    const badge = document.getElementById('turnBadge');
+    const pills = document.getElementById('phasePills');
+    const sdBanner = document.getElementById('scuttleBanner');
+
+    document.getElementById('turnNumber').textContent = `TURN ${state.turn}`;
+    const isXeno = state.activePlayer === 'xeno';
+    hud.className = `turn-hud ${isXeno ? 'xeno-turn' : 'crew-turn'}`;
+    badge.className = `turn-badge ${isXeno ? 'xeno' : 'crew'}`;
+    badge.textContent = isXeno ? '🧬 XENO BLOOM' : '🧑‍🚀 SURVEY CREW';
+
+    const phases = isXeno
+      ? [{ id: 'bloom', label: '1. Bloom' }, { id: 'move', label: '2. Move' }, { id: 'attack', label: '3. Assault' }]
+      : [{ id: 'move', label: '1. Move & Gear' }, { id: 'attack', label: '2. Strike' }];
+    const curIdx = phases.findIndex(p => p.id === state.phase);
+    pills.innerHTML = phases.map((p, i) => `<span class="phase-pill ${i === curIdx ? 'active' : (i < curIdx ? 'done' : '')}">${p.label}</span>`).join('');
+
+    if (state.coreScuttle !== null) {
+      sdBanner.classList.add('visible');
+      document.getElementById('sdCount').textContent = `${state.coreScuttle} TURN${state.coreScuttle === 1 ? '' : 'S'}`;
+    } else {
+      sdBanner.classList.remove('visible');
+    }
+
+    const inst = document.getElementById('instructionText');
+    const cancelWrap = document.getElementById('quickCancelWrap');
+    cancelWrap.innerHTML = '';
+
+    if (state.winner) {
+      inst.textContent = `Match Over — ${state.winner.title}`;
+    } else if (ui.targetingTool) {
+      const tDef = TOOL_TYPES[ui.targetingTool.toolType];
+      inst.textContent = `🎯 Using ${tDef.name} (Range ${tDef.range}, ${tDef.area ? 'All Xenos in Sector' : 'Single Target'}) — Click a glowing RED sector!`;
+      const btn = document.createElement('button');
+      btn.className = 'btn-sm btn-danger';
+      btn.textContent = '✕ Cancel Aim';
+      btn.onclick = cancelToolTargeting;
+      cancelWrap.appendChild(btn);
+    } else if (isXeno && state.phase === 'bloom') {
+      inst.textContent = 'Xeno Bloom (1/3): Choose ONE organism stage to BLOOM on the right panel!';
+    } else if (isXeno && state.phase === 'move') {
+      inst.textContent = ui.selectedUnitId
+        ? 'Click a glowing MAGENTA sector to move this organism (or click another sector to switch).'
+        : 'Xeno Bloom (2/3): Click a sector with Apexes/Crawlers, select an organism, and advance!';
+    } else if (isXeno && state.phase === 'attack') {
+      inst.textContent = 'Xeno Bloom (3/3): In sectors with Crew, check attacking organisms and click Consume!';
+    } else if (!isXeno && state.phase === 'move') {
+      inst.textContent = ui.selectedUnitId
+        ? 'Click a glowing BLUE sector to move this Crew member (or manage Gear / Bulkheads on the right).'
+        : 'Survey Crew (1/2): Move Crew, grab shipboard tools, seal bulkheads, erect Arc Barriers, or launch Pods!';
+    } else {
+      inst.textContent = 'Survey Crew (2/2): Field-test carried Tools or team up Crew in Close-Quarters Brawl!';
+    }
+
+    const nextBtn = document.getElementById('btnNextPhase');
+    const hint = document.getElementById('phaseHint');
+    if (state.winner) {
+      nextBtn.textContent = '🏆 View Results';
+      nextBtn.className = 'big-next btn-warn';
+      nextBtn.onclick = openVictoryModal;
+      hint.textContent = '';
+    } else {
+      nextBtn.onclick = advancePhase;
+      if (isXeno && state.phase === 'bloom') {
+        nextBtn.textContent = 'Skip Bloom ➔ Move Phase';
+        nextBtn.className = 'big-next';
+        hint.textContent = 'Pick a Bloom option above first!';
+      } else if (isXeno && state.phase === 'move') {
+        nextBtn.textContent = 'Done Moving ➔ Assault Phase';
+        nextBtn.className = 'big-next btn-xeno';
+        hint.textContent = 'Apexes: 2 MP • Crawlers: 1 MP';
+      } else if (isXeno && state.phase === 'attack') {
+        nextBtn.textContent = 'End Xeno Turn ➔ Survey Crew';
+        nextBtn.className = 'big-next btn-primary';
+        hint.textContent = 'Paralyzed organisms recover at end of turn.';
+      } else if (!isXeno && state.phase === 'move') {
+        nextBtn.textContent = 'Done Moving ➔ Crew Strike Phase';
+        nextBtn.className = 'big-next btn-primary';
+        hint.textContent = 'Move, pick up tools, seal bulkheads & deploy Arc Barriers.';
+      } else {
+        nextBtn.textContent = `End Crew Turn ➔ Turn ${state.turn + 1} (Xeno Bloom)`;
+        nextBtn.className = 'big-next btn-xeno';
+        hint.textContent = state.coreScuttle !== null ? `☢ Core Scuttle ticks down at end of Crew turn!` : 'Use carried tools or brawl hand-to-hand.';
+      }
+    }
+  }
+
+  function renderLeftSidebar() {
+    const lab = document.getElementById('toolLabList');
+    lab.innerHTML = Object.entries(TOOL_TYPES).map(([type, def]) => {
+      const card = state.revealedReactions[type];
+      const tagClass = card ? card.css : 'react-unknown';
+      const tagText = card ? card.label : '??? UNTESTED';
+      const meta = [
+        def.barrier ? 'Barrier' : (def.range === 0 ? 'Melee' : `Range ${def.range}`),
+        def.area ? 'Sector' : '1 Target',
+        def.singleUse ? '1-Use' : 'Reuse'
+      ].join(' • ');
+      return `
+        <div class="tool-lab-item">
+          <div>
+            <div class="w-name"><span>${def.icon}</span><span>${def.name}</span></div>
+            <div class="w-meta">${meta}</div>
+          </div>
+          <span class="reaction-tag ${tagClass}">${tagText}</span>
+        </div>
+      `;
+    }).join('');
+
+    const aliveCrew = state.crew.filter(c => c.alive && !c.escaped).length;
+    const escapedCrew = state.crew.filter(c => c.escaped).length;
+    document.getElementById('statCrewAlive').textContent = aliveCrew;
+    document.getElementById('statXenosAlive').textContent = state.xenos.length;
+    document.getElementById('statCrewEscaped').textContent = escapedCrew;
+    document.getElementById('statCardsLeft').textContent = state.reactionDeck.length;
+
+    document.getElementById('poolBars').innerHTML = Object.entries(XENO_STAGES).map(([type, xs]) => {
+      const onBoard = state.xenos.filter(x => x.type === type).length;
+      const rem = poolRemaining(type);
+      return `
+        <div class="pool-bar">
+          <span>${xs.icon} <strong>${xs.name}s</strong> <small style="color:var(--text-muted)">(${onBoard} active)</small></span>
+          <span class="pool-count">${rem} left</span>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('battleLog').innerHTML = state.log.map(entry => `
+      <div class="log-entry ${entry.cls}">
+        <div class="log-turn">T${entry.turn} • ${entry.player === 'xeno' ? 'XENO BLOOM' : 'CREW'}</div>
+        <div>${entry.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderInspector() {
+    const s = SECTOR_MAP[ui.selectedSector] || SECTORS[0];
+    const launched = !!state.launchedPods[s.id];
+    document.getElementById('inspRoomName').textContent = s.name;
+    document.getElementById('inspRoomTag').textContent = launched ? 'LAUNCHED' : s.type.toUpperCase();
+    document.getElementById('inspRoomDesc').textContent = launched
+      ? `Launched on Turn ${state.launchedPods[s.id].turn} carrying: ${state.launchedPods[s.id].crewNames.join(', ')}.`
+      : s.desc;
+
+    const body = document.getElementById('inspectorBody');
+    body.innerHTML = '';
+
+    // BLOOM PANEL
+    if (state.activePlayer === 'xeno' && state.phase === 'bloom' && !state.winner) {
+      const bloomDiv = document.createElement('div');
+      bloomDiv.className = 'bloom-panel';
+      bloomDiv.innerHTML = `<h3>🧬 Phase 1: Choose 1 Stage to Bloom</h3>`;
+      const options = [
+        { stage: 'apex',      label: '🐙 Apexes spawn Pods',          have: state.xenos.filter(x => x.type === 'apex' && !x.stunned).length,      pool: poolRemaining('pod'),     into: 'Pods' },
+        { stage: 'pod',       label: '🟣 Pods hatch ➔ Crawlers',      have: state.xenos.filter(x => x.type === 'pod' && !x.stunned).length,       pool: poolRemaining('crawler'), into: 'Crawlers' },
+        { stage: 'crawler',   label: '🦂 Crawlers mature ➔ Apexes',   have: state.xenos.filter(x => x.type === 'crawler' && !x.stunned).length,   pool: poolRemaining('apex'),    into: 'Apexes' },
+        { stage: 'sporeling', label: '🫧 Sporelings grow ➔ Crawlers', have: state.xenos.filter(x => x.type === 'sporeling' && !x.stunned).length, pool: poolRemaining('crawler'), into: 'Crawlers' }
+      ];
+      options.forEach(opt => {
+        const canDo = opt.have > 0 && opt.pool > 0;
+        const actual = Math.min(opt.have, opt.pool);
+        const btn = document.createElement('button');
+        btn.className = 'bloom-btn';
+        btn.disabled = !canDo;
+        btn.innerHTML = `<span>${opt.label}</span><span style="font-family:var(--font-mono);color:#f0abfc;">+${actual} ${opt.into}</span>`;
+        btn.onclick = () => performBloomPhase(opt.stage);
+        bloomDiv.appendChild(btn);
+      });
+      body.appendChild(bloomDiv);
+    }
+
+    if (launched) return;
+
+    const crewHere = crewInSector(s.id);
+    const xenosHere = xenosInSector(s.id);
+    const toolsHere = looseToolsInSector(s.id);
+    const barriersHere = barriersInSector(s.id);
+
+    // SPECIAL SECTOR ACTIONS
+    if (s.id === 'helm' && state.activePlayer === 'crew' && state.coreScuttle === null && !state.winner) {
+      const officerHere = crewHere.find(c => c.officer) || (state.crew.every(c => !c.alive || c.escaped || !c.officer) ? crewHere[0] : null);
+      if (officerHere) {
+        const box = document.createElement('div');
+        box.className = 'special-box danger-box';
+        box.innerHTML = `<div style="font-size:12px;font-weight:800;color:#fda4af;">☢ Core Scuttle Console</div>
+                         <div style="font-size:11px;color:#fecdd3;">Arming Core Scuttle destroys the Hyperion in 3 turns!</div>`;
+        const btn = document.createElement('button');
+        btn.className = 'btn-danger btn-sm';
+        btn.textContent = `☢ Arm Core Scuttle (${officerHere.short})`;
+        btn.onclick = () => armCoreScuttle(officerHere.id);
+        box.appendChild(btn);
+        body.appendChild(box);
+      }
+    }
+
+    if (s.type === 'pod' && state.activePlayer === 'crew' && crewHere.length > 0 && !state.winner) {
+      const hasPilot = crewHere.some(c => c.pilot) || state.coreScuttle !== null;
+      const blocked = xenosHere.length > 0;
+      const box = document.createElement('div');
+      box.className = 'special-box';
+      box.innerHTML = `<div style="font-size:12px;font-weight:800;color:#fde68a;">🚀 ${s.name} (Capacity ${s.capacity})</div>
+                       <div style="font-size:11px;color:#fef3c7;">${blocked ? 'Purge all organisms before launch!' : (hasPilot ? `Ready to launch with ${Math.min(crewHere.length, s.capacity)} Crew!` : 'Requires a Pilot/Officer/Airlock Chief (or active Core Scuttle) to launch.')}</div>`;
+      const btn = document.createElement('button');
+      btn.className = 'btn-warn btn-sm';
+      btn.disabled = blocked || !hasPilot;
+      btn.textContent = `🚀 Launch ${s.name} Now`;
+      btn.onclick = () => launchEscapePod(s.id);
+      box.appendChild(btn);
+      body.appendChild(box);
+    }
+
+    if (barriersHere.length > 0) {
+      const box = document.createElement('div');
+      box.className = 'special-box';
+      box.style.borderColor = '#38bdf8';
+      box.innerHTML = `<div style="font-size:12px;font-weight:800;color:#7dd3fc;">⚡ Active Arc Barrier</div>
+                       <div style="font-size:11px;color:#bae6fd;">Any organism entering or starting movement here triggers the Arc Barrier!</div>`;
+      if (state.activePlayer === 'crew' && state.phase === 'move' && crewHere.length > 0) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-sm';
+        btn.textContent = `🔧 Power Down Barrier (${crewHere[0].short})`;
+        btn.onclick = () => dismantleBarrier(crewHere[0].id, barriersHere[0].id);
+        box.appendChild(btn);
+      }
+      body.appendChild(box);
+    }
+
+    if (ui.targetingTool && xenosHere.length > 0) {
+      const c = state.crew.find(u => u.id === ui.targetingTool.crewId);
+      const tDef = TOOL_TYPES[ui.targetingTool.toolType];
+      const inRange = c ? getSectorsInRange(c.sector, tDef.range) : {};
+      if (inRange[s.id] !== undefined) {
+        const box = document.createElement('div');
+        box.className = 'special-box danger-box';
+        box.innerHTML = `<div style="font-size:12px;font-weight:800;color:#fde68a;">🎯 Targeting ${tDef.icon} ${tDef.name}</div>
+                         <div style="font-size:11px;color:#fecdd3;">Click an organism below to fire!</div>`;
+        if (tDef.area) {
+          const fireAll = document.createElement('button');
+          fireAll.className = 'btn-danger btn-sm';
+          fireAll.textContent = `🔥 Hit ALL ${xenosHere.length} Organisms in Sector!`;
+          fireAll.onclick = () => triggerToolEffect(ui.targetingTool.toolType, ui.targetingTool.crewId, s.id, xenosHere.map(x => x.id), ui.targetingTool.toolId);
+          box.appendChild(fireAll);
+        }
+        body.appendChild(box);
+      }
+    }
+
+    // XENO ORGANISMS
+    if (xenosHere.length > 0) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="section-title"><span>🧬 Xeno Bloom (${xenosHere.length})</span></div>`;
+
+      const isXenoAtk = state.activePlayer === 'xeno' && state.phase === 'attack' && crewHere.length > 0;
+      const isCrewMelee = state.activePlayer === 'crew' && state.phase === 'attack' && crewHere.some(c => !c.attacked) && !ui.targetingTool;
+      const isTargetingHere = ui.targetingTool && getSectorsInRange(state.crew.find(u => u.id === ui.targetingTool.crewId)?.sector || '', TOOL_TYPES[ui.targetingTool.toolType].range)[s.id] !== undefined;
+
+      xenosHere.forEach(x => {
+        const xs = XENO_STAGES[x.type];
+        const card = document.createElement('div');
+        const isSel = ui.selectedUnitId === x.id;
+        card.className = `unit-card xeno-card ${isSel ? 'selected' : ''} ${x.stunned ? 'stunned' : ''}`;
+
+        const canMove = state.activePlayer === 'xeno' && state.phase === 'move' && !x.stunned && x.movLeft > 0;
+        if (canMove) {
+          card.classList.add('clickable');
+          card.onclick = () => {
+            ui.selectedUnitId = isSel ? null : x.id;
+            SFX.click();
+            renderAll();
+          };
+        }
+
+        card.innerHTML = `
+          <div class="unit-top">
+            <div class="unit-name-row">
+              <span>${xs.icon}</span>
+              <span>${xs.name}</span>
+              ${x.stunned ? '<span style="font-size:10px;color:#7dd3fc;">💫 STASIS</span>' : ''}
+              ${x.attacked ? '<span style="font-size:10px;color:#94a3b8;">✓ Acted</span>' : ''}
+            </div>
+            <div class="unit-stats">
+              <span class="stat-pill atk" title="Attack Dice">${xs.atk}d</span>
+              <span class="stat-pill hp" title="Hit Threshold">HP:${xs.hp}</span>
+              <span class="stat-pill mov" title="Movement Left">M:${x.movLeft}/${xs.mov}</span>
+            </div>
+          </div>
+        `;
+
+        const actRow = document.createElement('div');
+        actRow.className = 'unit-actions';
+
+        if (canMove) {
+          const mvBtn = document.createElement('button');
+          mvBtn.className = `btn-sm ${isSel ? 'btn-warn' : 'btn-xeno'}`;
+          mvBtn.textContent = isSel ? '✓ Selected (Click Map)' : `👣 Move (${x.movLeft} MP)`;
+          mvBtn.onclick = (e) => { e.stopPropagation(); ui.selectedUnitId = isSel ? null : x.id; SFX.click(); renderAll(); };
+          actRow.appendChild(mvBtn);
+        }
+
+        if (isXenoAtk && !x.stunned && !x.attacked && xs.atk > 0) {
+          const checked = ui.squadAttackers.has(x.id);
+          const lbl = document.createElement('label');
+          lbl.className = `attacker-check ${checked ? 'checked' : ''}`;
+          lbl.style.flex = '1';
+          lbl.innerHTML = `<span><input type="checkbox" ${checked ? 'checked' : ''}> Join Assault (+${xs.atk}d6)</span>`;
+          lbl.querySelector('input').onchange = (e) => {
+            if (e.target.checked) ui.squadAttackers.add(x.id);
+            else ui.squadAttackers.delete(x.id);
+            renderInspector();
+          };
+          actRow.appendChild(lbl);
+        }
+
+        if (isTargetingHere && !TOOL_TYPES[ui.targetingTool.toolType].area) {
+          const fireBtn = document.createElement('button');
+          fireBtn.className = 'btn-sm btn-danger';
+          fireBtn.textContent = `🎯 Strike with ${TOOL_TYPES[ui.targetingTool.toolType].short}`;
+          fireBtn.onclick = () => triggerToolEffect(ui.targetingTool.toolType, ui.targetingTool.crewId, s.id, [x.id], ui.targetingTool.toolId);
+          actRow.appendChild(fireBtn);
+        }
+
+        if (isCrewMelee) {
+          const selCrew = crewHere.filter(c => ui.squadAttackers.has(c.id) && !c.attacked);
+          const diceSum = selCrew.reduce((a, c) => a + c.atk, 0);
+          const atkBtn = document.createElement('button');
+          atkBtn.className = 'btn-sm btn-primary';
+          atkBtn.disabled = diceSum === 0;
+          atkBtn.textContent = diceSum > 0 ? `👊 Brawl (${diceSum}d6 vs ${xs.hp})` : `Check Crew below to Brawl`;
+          atkBtn.onclick = () => crewBrawlAttack(x.id);
+          actRow.appendChild(atkBtn);
+        }
+
+        if (actRow.children.length > 0) card.appendChild(actRow);
+        sec.appendChild(card);
+      });
+      body.appendChild(sec);
+    }
+
+    // SURVEY CREW
+    if (crewHere.length > 0) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="section-title"><span>🧑‍🚀 Survey Crew (${crewHere.length})</span></div>`;
+
+      const isXenoAtk = state.activePlayer === 'xeno' && state.phase === 'attack' && xenosHere.some(x => !x.stunned && !x.attacked && XENO_STAGES[x.type].atk > 0);
+      const xenoDice = xenosHere.filter(x => ui.squadAttackers.has(x.id) && !x.stunned && !x.attacked).reduce((a, x) => a + XENO_STAGES[x.type].atk, 0);
+
+      crewHere.forEach(c => {
+        const card = document.createElement('div');
+        const isSel = ui.selectedUnitId === c.id;
+        card.className = `unit-card crew-card ${isSel ? 'selected' : ''}`;
+
+        const canMove = state.activePlayer === 'crew' && state.phase === 'move' && c.movLeft > 0;
+        if (canMove) {
+          card.classList.add('clickable');
+          card.onclick = () => {
+            ui.selectedUnitId = isSel ? null : c.id;
+            SFX.click();
+            renderAll();
+          };
+        }
+
+        card.innerHTML = `
+          <div class="unit-top">
+            <div class="unit-name-row">
+              <span>${c.icon}</span>
+              <span>${c.name}</span>
+              ${c.attacked ? '<span style="font-size:10px;color:#94a3b8;">✓ Acted</span>' : ''}
+            </div>
+            <div class="unit-stats">
+              <span class="stat-pill atk" title="Close-Quarters Attack Dice">${c.atk}d</span>
+              <span class="stat-pill hp" title="Hit Threshold">HP:${c.hp}</span>
+              <span class="stat-pill mov" title="Movement Left">M:${c.movLeft}/${c.mov}</span>
+            </div>
+          </div>
+        `;
+
+        if (c.tools.length > 0) {
+          const tRow = document.createElement('div');
+          tRow.className = 'unit-tools';
+          c.tools.forEach(tId => {
+            const t = state.tools.find(i => i.id === tId);
+            if (!t) return;
+            const td = TOOL_TYPES[t.type];
+            const react = state.revealedReactions[t.type];
+            const pill = document.createElement('span');
+            pill.className = 'tool-pill';
+            pill.innerHTML = `${td.icon} ${td.short}${react ? ` <small style="opacity:0.85">(${react.label})</small>` : ' <small>(?)</small>'}`;
+            tRow.appendChild(pill);
+          });
+          card.appendChild(tRow);
+        }
+
+        const actRow = document.createElement('div');
+        actRow.className = 'unit-actions';
+
+        if (state.activePlayer === 'crew' && state.phase === 'move') {
+          if (c.movLeft > 0) {
+            const mvBtn = document.createElement('button');
+            mvBtn.className = `btn-sm ${isSel ? 'btn-warn' : 'btn-primary'}`;
+            mvBtn.textContent = isSel ? '✓ Selected (Click Map)' : `👣 Move (${c.movLeft} MP)`;
+            mvBtn.onclick = (e) => { e.stopPropagation(); ui.selectedUnitId = isSel ? null : c.id; SFX.click(); renderAll(); };
+            actRow.appendChild(mvBtn);
+          }
+          c.tools.forEach(tId => {
+            const t = state.tools.find(i => i.id === tId);
+            if (!t) return;
+            if (t.type === 'barrier') {
+              const bBtn = document.createElement('button');
+              bBtn.className = 'btn-sm btn-warn';
+              bBtn.textContent = '⚡ Deploy Arc';
+              bBtn.onclick = (e) => { e.stopPropagation(); deployBarrier(c.id, t.id); };
+              actRow.appendChild(bBtn);
+            }
+            const dBtn = document.createElement('button');
+            dBtn.className = 'btn-sm';
+            dBtn.textContent = `Drop ${TOOL_TYPES[t.type].short}`;
+            dBtn.onclick = (e) => { e.stopPropagation(); dropTool(c.id, t.id); };
+            actRow.appendChild(dBtn);
+          });
+        }
+
+        if (state.activePlayer === 'crew' && state.phase === 'attack' && !c.attacked) {
+          c.tools.forEach(tId => {
+            const t = state.tools.find(i => i.id === tId);
+            if (!t || TOOL_TYPES[t.type].barrier) return;
+            const td = TOOL_TYPES[t.type];
+            const inRange = getSectorsInRange(c.sector, td.range);
+            const hasTargets = Object.keys(inRange).some(sid => xenosInSector(sid).length > 0);
+            const fBtn = document.createElement('button');
+            fBtn.className = 'btn-sm btn-warn';
+            fBtn.disabled = !hasTargets;
+            fBtn.textContent = `🎯 Use ${td.icon} ${td.short}`;
+            fBtn.onclick = () => startToolTargeting(c.id, t.id);
+            actRow.appendChild(fBtn);
+          });
+
+          if (xenosHere.length > 0 && !ui.targetingTool) {
+            const checked = ui.squadAttackers.has(c.id);
+            const lbl = document.createElement('label');
+            lbl.className = `attacker-check ${checked ? 'checked' : ''}`;
+            lbl.style.flex = '1';
+            lbl.innerHTML = `<span><input type="checkbox" ${checked ? 'checked' : ''}> Brawl (+${c.atk}d6)</span>`;
+            lbl.querySelector('input').onchange = (e) => {
+              if (e.target.checked) ui.squadAttackers.add(c.id);
+              else ui.squadAttackers.delete(c.id);
+              renderInspector();
+            };
+            actRow.appendChild(lbl);
+          }
+        }
+
+        if (isXenoAtk) {
+          const eatBtn = document.createElement('button');
+          eatBtn.className = 'btn-sm btn-danger';
+          eatBtn.disabled = xenoDice === 0;
+          eatBtn.textContent = xenoDice > 0 ? `🩸 Consume (${xenoDice}d6 vs ${c.hp})` : `Check Xenos above to Assault`;
+          eatBtn.onclick = () => xenoAssaultCrew(c.id);
+          actRow.appendChild(eatBtn);
+        }
+
+        if (actRow.children.length > 0) card.appendChild(actRow);
+        sec.appendChild(card);
+      });
+      body.appendChild(sec);
+    }
+
+    // LOOSE GEAR
+    if (toolsHere.length > 0) {
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="section-title"><span>📦 Shipboard Gear (${toolsHere.length})</span></div>`;
+      const canGrabCrew = (state.activePlayer === 'crew' && state.phase === 'move')
+        ? crewHere.filter(c => !c.noTools && c.tools.length < (c.maxCarry || 2))
+        : [];
+
+      toolsHere.forEach(t => {
+        const td = TOOL_TYPES[t.type];
+        const react = state.revealedReactions[t.type];
+        const row = document.createElement('div');
+        row.className = 'tool-lab-item';
+        row.style.marginBottom = '5px';
+        row.innerHTML = `
+          <div>
+            <div class="w-name"><span>${td.icon}</span><span>${td.name}</span></div>
+            <div class="w-meta">${td.barrier ? 'Barrier' : `Range ${td.range}`} • ${td.area ? 'Sector Area' : '1 Target'} • ${react ? react.label : 'Untested (?)'}</div>
+          </div>
+        `;
+        if (canGrabCrew.length > 0) {
+          const picker = canGrabCrew.find(c => c.id === ui.selectedUnitId) || canGrabCrew[0];
+          const btn = document.createElement('button');
+          btn.className = 'btn-sm btn-warn';
+          btn.textContent = `Grab (${picker.short})`;
+          btn.onclick = () => pickupTool(picker.id, t.id);
+          row.appendChild(btn);
+        }
+        sec.appendChild(row);
+      });
+      body.appendChild(sec);
+    }
+
+    // BULKHEAD HATCH CONTROLS
+    if (state.activePlayer === 'crew' && state.phase === 'move' && crewHere.length > 0) {
+      const hatchCrew = crewHere.find(c => c.id === ui.selectedUnitId && !c.hatchUsed) || crewHere.find(c => !c.hatchUsed);
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="section-title"><span>🚪 Bulkhead Seals</span><span style="font-size:9.5px;color:#94a3b8;">Blocks Crawlers &amp; slows Apexes</span></div>`;
+      const grid = document.createElement('div');
+      grid.style.display = 'flex';
+      grid.style.flexWrap = 'wrap';
+      grid.style.gap = '5px';
+      ADJ[s.id].forEach(nbrId => {
+        if (state.launchedPods[nbrId]) return;
+        const sealed = isHatchSealed(s.id, nbrId);
+        const btn = document.createElement('button');
+        btn.className = `btn-sm ${sealed ? 'btn-danger' : ''}`;
+        btn.disabled = !hatchCrew;
+        btn.textContent = `${sealed ? '🔒' : '🔓'} ${SECTOR_MAP[nbrId].name}`;
+        btn.onclick = () => toggleHatch(s.id, nbrId, hatchCrew.id);
+        grid.appendChild(btn);
+      });
+      sec.appendChild(grid);
+      body.appendChild(sec);
+    }
+
+    if (crewHere.length === 0 && xenosHere.length === 0 && toolsHere.length === 0 && barriersHere.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'text-align:center;color:var(--text-muted);font-size:12px;padding:20px 10px;';
+      empty.textContent = 'This sector is currently clear.';
+      body.appendChild(empty);
+    }
+  }
+
+  function renderAll() {
+    renderHUD();
+    renderBoard();
+    renderLeftSidebar();
+    renderInspector();
+  }
+
+  /* =========================================================================
+     EVENT BINDINGS & BOOTSTRAP
+  ========================================================================= */
+  document.querySelectorAll('.panel-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      SFX.click();
+    });
+  });
+
+  document.getElementById('btnUndo').addEventListener('click', popUndo);
+
+  document.getElementById('btnSound').addEventListener('click', (e) => {
+    SFX.enabled = !SFX.enabled;
+    e.currentTarget.textContent = SFX.enabled ? '🔊 SFX' : '🔇 Muted';
+    if (SFX.enabled) SFX.click();
+  });
+
+  document.getElementById('btnRules').addEventListener('click', () => {
+    SFX.click();
+    document.getElementById('rulesModal').classList.add('open');
+  });
+  document.getElementById('btnCloseRules').addEventListener('click', () => {
+    SFX.click();
+    document.getElementById('rulesModal').classList.remove('open');
+  });
+
+  document.getElementById('btnNewGame').addEventListener('click', () => {
+    SFX.click();
+    document.getElementById('newGameModal').classList.add('open');
+  });
+  document.getElementById('btnCancelNewGame').addEventListener('click', () => {
+    document.getElementById('newGameModal').classList.remove('open');
+  });
+  document.getElementById('btnStartClassic').addEventListener('click', () => {
+    document.getElementById('newGameModal').classList.remove('open');
+    document.getElementById('victoryModal').classList.remove('open');
+    createNewGame('classic');
+  });
+  document.getElementById('btnStartSkirmish').addEventListener('click', () => {
+    document.getElementById('newGameModal').classList.remove('open');
+    document.getElementById('victoryModal').classList.remove('open');
+    createNewGame('skirmish');
+  });
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    document.getElementById('victoryModal').classList.remove('open');
+    document.getElementById('newGameModal').classList.add('open');
+  });
+
+  document.getElementById('btnCloseReaction').addEventListener('click', () => {
+    if (pendingCardResolve) pendingCardResolve();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (ui.targetingTool) cancelToolTargeting();
+      document.getElementById('rulesModal').classList.remove('open');
+      document.getElementById('newGameModal').classList.remove('open');
+    }
+  });
+
+  if (loadState()) {
+    renderAll();
+    if (state.winner) openVictoryModal();
+  } else {
+    createNewGame('classic');
+  }
+})();
+</script>
+</body>
+</html>
