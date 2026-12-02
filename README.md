@@ -9,7 +9,7 @@ One player commands the rapidly mutating **Xeno Bloom**, trying to colonize the 
 ## 🚀 Play Instantly
 
 - **Locally:** Clone or download this repo and open [`index.html`](index.html) directly in any modern web browser—no build step, server, or external dependencies required.
-- **GitHub Pages:** Play directly in the browser at `https://axiomgrid.github.io/xeno-bloom/` (enable **Settings → Pages → Deploy from branch `main`**).
+- **GitHub Pages:** Play directly in the browser at https://axiomgrid.github.io/xeno-bloom/.
 
 ---
 
