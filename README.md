@@ -9,7 +9,26 @@ One player commands the rapidly mutating **Xeno Bloom**, trying to colonize the 
 ## 🚀 Play Instantly
 
 - **Locally:** Clone or download this repo and open [`index.html`](index.html) directly in any modern web browser—no build step, server, or external dependencies required.
-- **GitHub Pages:** Enable **Settings → Pages → Deploy from branch (`main`)** to host and play straight from your browser.
+- **GitHub Pages:** Play directly in the browser at `https://axiomgrid.github.io/xeno-bloom/` (enable **Settings → Pages → Deploy from branch `main`**).
+
+---
+
+## 🌐 Two-Browser Multiplayer (Serverless WebRTC + JSON-RPC)
+
+You can play a single synchronized match across **two different browsers, tabs, or computers** with zero backend server using built-in **WebRTC DataChannels (`RTCPeerConnection`)** and a **JSON-RPC 2.0** sync protocol:
+
+1. **Player 1 (Host):** Click **🌐 P2P: Hotseat** in the top bar, choose your faction (**Xeno Bloom** or **Survey Crew**), and click **📡 Generate Offer Code** → **📋 Copy Offer**. Send the code to Player 2 (Discord, chat, email, etc.).
+2. **Player 2 (Guest):** Open the game in another browser, click **🌐 P2P: Hotseat → 📥 Join Match**, paste Player 1's Offer Code, and click **📥 Accept Offer & Create Answer** → **📋 Copy Answer**. Send the Answer Code back to Player 1.
+3. **Player 1 (Host):** Paste Player 2's Answer Code and click **🔗 Connect to Peer**.
+
+Once linked:
+- **Turn Enforcement:** Each browser controls only its assigned faction, while both players watch moves, bulkhead seals, dice rolls, Bio-Reaction card reveals, and victory screens live in real time.
+- **Utilities:** Swap factions, trigger a manual state resync, send quick peer pings/chat messages, or disconnect back to Local Hotseat at any time.
+
+### Network, NAT & Firewall Notes
+- **How NAT traversal works:** Because the game is 100% serverless, WebRTC uses **UDP** (SCTP over DTLS) with public **STUN** servers (`stun.l.google.com:19302`, `stun1.l.google.com:19302`) plus local host candidates.
+- **Works reliably on:** Two browsers on the same machine, most home/mobile routers (full-cone / restricted-cone NAT), and standard non-isolated local networks.
+- **Known limitations:** Strict **Symmetric NATs**, **client-isolated Wi-Fi**, or **school/corporate firewalls that block outbound UDP** can prevent direct peer-to-peer hole-punching because no **TURN** relay server is bundled in this static HTML file.
 
 ---
 
